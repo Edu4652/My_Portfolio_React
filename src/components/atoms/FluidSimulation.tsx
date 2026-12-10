@@ -1091,7 +1091,8 @@ function FluidSimulation({
 		}
 
 		function scaleByPixelRatio(input: number): number {
-			const pixelRatio = window.devicePixelRatio || 1;
+			// Más de 2× no se nota y multiplica los píxeles a simular.
+			const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 			return Math.floor(input * pixelRatio);
 		}
 
@@ -1118,7 +1119,8 @@ function FluidSimulation({
 			const posX = scaleByPixelRatio(e.clientX);
 			const posY = scaleByPixelRatio(e.clientY);
 			const color = generateColor();
-			updateFrame();
+			// El bucle ya se arrancó al montar: volver a llamar a updateFrame() aquí
+			// creaba un segundo bucle rAF y duplicaba el trabajo de GPU en cada frame.
 			updatePointerMoveData(pointer, posX, posY, color);
 			document.body.removeEventListener('mousemove', handleFirstMouseMove);
 		});
@@ -1137,7 +1139,6 @@ function FluidSimulation({
 			for (let i = 0; i < touches.length; i++) {
 				const posX = scaleByPixelRatio(touches[i].clientX);
 				const posY = scaleByPixelRatio(touches[i].clientY);
-				updateFrame();
 				updatePointerDownData(pointer, touches[i].identifier, posX, posY);
 			}
 			document.body.removeEventListener('touchstart', handleFirstTouchStart);

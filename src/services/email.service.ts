@@ -14,6 +14,8 @@ export const initEmailJS = (): void => {
 
 export const sendEmail = async (templateParams: EmailTemplateParams): Promise<EmailResponse> => {
 	if (!isConfigured()) {
+		// Sin claves en el build (NEXT_PUBLIC_EMAILJS_*): antes fallaba en silencio.
+		console.error('EmailJS: faltan NEXT_PUBLIC_EMAILJS_SERVICE_ID / TEMPLATE_ID / PUBLIC_KEY en el build');
 		return { success: false, message: 'EmailJS not configured' };
 	}
 
@@ -39,7 +41,11 @@ export const sendEmail = async (templateParams: EmailTemplateParams): Promise<Em
 			env.emailjs.publicKey,
 		);
 		return { success: true, message: 'Email sent successfully' };
-	} catch (_error) {
+	} catch (error) {
+		// EmailJS devuelve { status, text } (p. ej. 422 "The recipients address is empty"):
+		// se registra para poder diagnosticar clave, plantilla o servicio.
+		const { status, text } = (error ?? {}) as { status?: number; text?: string };
+		console.error(`EmailJS: ${status ?? '?'}: ${text ?? String(error)}`);
 		return { success: false, message: 'Failed to send email' };
 	}
 };

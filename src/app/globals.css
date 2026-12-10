@@ -290,6 +290,32 @@ div {
 	outline-offset: 2px;
 }
 
+/* Esquinas concéntricas con umbral mínimo (adaptativas).
+   `.nest` declara radio (--nest-r) y padding (--nest-p) del contenedor; `.nest-pad`
+   aplica ese padding. Todo `.nested` dentro usa max(--radius-floor, r − p): si el
+   padding cambia por breakpoint, el radio interior se recalcula solo. */
+@layer components {
+	:root {
+		--radius-floor: 0.375rem;
+	}
+	.nest {
+		--nest-r: 1.75rem;
+		--nest-p: 1.25rem;
+		border-radius: var(--nest-r);
+	}
+	@media (min-width: 640px) {
+		.nest {
+			--nest-p: 1.5rem;
+		}
+	}
+	.nest-pad {
+		padding: var(--nest-p);
+	}
+	.nested {
+		border-radius: max(var(--radius-floor), calc(var(--nest-r) - var(--nest-p)));
+	}
+}
+
 /* Custom utility classes */
 @layer utilities {
 	.text-gradient {

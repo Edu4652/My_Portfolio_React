@@ -73,7 +73,7 @@ const SkillCard: React.FC<SkillCardProps> = ({ skill, index = 0, className }) =>
 			transition={{ duration: 0.4, delay: index * 0.1 }}
 			whileHover={{ y: -5, transition: { duration: 0, ease: 'easeOut', delay: 0 } }}
 			className={cn(
-				'group relative p-6 rounded-xl border backdrop-blur-sm',
+				'group nest nest-pad relative border backdrop-blur-sm',
 				'hover:shadow-lg hover:scale-[1.02] transition-all duration-150 ease-out',
 				CATEGORY_STYLES[skill.category],
 				className,
@@ -81,7 +81,7 @@ const SkillCard: React.FC<SkillCardProps> = ({ skill, index = 0, className }) =>
 		>
 			<div className="flex items-center gap-3 mb-4">
 				{skill.icon && (
-					<div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center">
+					<div className="w-10 h-10 nested bg-white/10 flex items-center justify-center">
 						<Icon name={skill.icon as IconName} size={20} />
 					</div>
 				)}
@@ -101,7 +101,7 @@ const SkillCard: React.FC<SkillCardProps> = ({ skill, index = 0, className }) =>
 				</Badge>
 			</div>
 
-			<div className="absolute inset-0 bg-gradient-to-r from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl pointer-events-none" />
+			<div className="absolute inset-0 bg-gradient-to-r from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-[inherit] pointer-events-none" />
 		</motion.div>
 	);
 };

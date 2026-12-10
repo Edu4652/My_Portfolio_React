@@ -6,6 +6,7 @@ import React, { memo, useCallback, useEffect } from 'react';
 import { Button } from '@/components/atoms/Button';
 import { Icon, IconName } from '@/components/atoms/Icon';
 import { personalInfo } from '@/data/portfolio';
+import { env } from '@/lib/env';
 import { useFormSubmit } from '@/hooks';
 import { initEmailJS, sendEmail } from '@/services/email.service';
 import { ContactFormData } from '@/types';
@@ -73,6 +74,7 @@ const ContactSection: React.FC = () => {
 		subject: '',
 		message: '',
 	});
+	const contactEmail = env.emailjs.contactEmail || personalInfo.email;
 
 	useEffect(() => {
 		initEmailJS();
@@ -151,10 +153,10 @@ const ContactSection: React.FC = () => {
 						initial={{ opacity: 0, x: -30 }}
 						whileInView={{ opacity: 1, x: 0 }}
 						transition={{ duration: 0.6 }}
-						className="bg-black/35 backdrop-blur-md rounded-2xl p-8 border border-white/20 relative"
+						className="nest nest-pad bg-black/35 backdrop-blur-md border border-white/20 relative"
 					>
 						{(isSubmitting || status.type) && (
-							<div className="absolute inset-0 bg-black/20 rounded-2xl z-10" />
+							<div className="absolute inset-0 bg-black/20 rounded-[inherit] z-10" />
 						)}
 
 						<form
@@ -174,7 +176,7 @@ const ContactSection: React.FC = () => {
 										onChange={handleInputChange}
 										required
 										disabled={isSubmitting || !!status.type}
-										className="w-full px-4 py-3 bg-black/25 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+										className="w-full px-4 py-3 bg-black/25 border border-white/20 nested text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
 										placeholder={t('form.namePlaceholder')}
 										aria-required="true"
 									/>
@@ -192,7 +194,7 @@ const ContactSection: React.FC = () => {
 										onChange={handleInputChange}
 										required
 										disabled={isSubmitting || !!status.type}
-										className="w-full px-4 py-3 bg-black/25 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+										className="w-full px-4 py-3 bg-black/25 border border-white/20 nested text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
 										placeholder={t('form.emailPlaceholder')}
 										aria-required="true"
 									/>
@@ -211,7 +213,7 @@ const ContactSection: React.FC = () => {
 									onChange={handleInputChange}
 									required
 									disabled={isSubmitting || !!status.type}
-									className="w-full px-4 py-3 bg-black/25 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+									className="w-full px-4 py-3 bg-black/25 border border-white/20 nested text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
 									placeholder={t('form.subjectPlaceholder')}
 									aria-required="true"
 								/>
@@ -229,7 +231,7 @@ const ContactSection: React.FC = () => {
 									required
 									rows={5}
 									disabled={isSubmitting || !!status.type}
-									className="w-full px-4 py-3 bg-black/25 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+									className="w-full px-4 py-3 bg-black/25 border border-white/20 nested text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none disabled:opacity-50 disabled:cursor-not-allowed"
 									placeholder={t('form.messagePlaceholder')}
 									aria-required="true"
 								/>
@@ -287,7 +289,7 @@ const ContactSection: React.FC = () => {
 											duration: 0.4,
 											ease: [0.34, 1.56, 0.64, 1],
 										}}
-										className={`p-6 rounded-xl text-center shadow-2xl max-w-md ${
+										className={`p-6 nested text-center shadow-2xl max-w-md ${
 											status.type === 'success'
 												? 'bg-green-500/90 text-white border-2 border-green-400'
 												: 'bg-red-500/90 text-white border-2 border-red-400'
@@ -295,6 +297,15 @@ const ContactSection: React.FC = () => {
 										role="alert"
 									>
 										<p className="text-lg font-semibold">{status.message}</p>
+										{status.type === 'error' && contactEmail && (
+											// Alternativa directa: el mensaje no se pierde aunque falle EmailJS.
+											<a
+												className="mt-2 block underline"
+												href={`mailto:${contactEmail}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(`${formData.name}\n${formData.email}\n\n${formData.message}`)}`}
+											>
+												{contactEmail}
+											</a>
+										)}
 									</motion.div>
 								</motion.div>
 							)}
