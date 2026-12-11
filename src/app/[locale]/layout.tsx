@@ -82,7 +82,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 			<head>
 				<meta
 					name="viewport"
-					content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+					content="width=device-width, initial-scale=1.0, viewport-fit=cover"
 				/>
 				<meta name="theme-color" content="#1e3a8a" />
 				<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

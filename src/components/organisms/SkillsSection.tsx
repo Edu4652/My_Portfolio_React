@@ -30,7 +30,8 @@ const CategoryButton = memo<CategoryButtonProps>(({ category, label, isActive, o
 				? 'bg-blue-500 text-white shadow-lg'
 				: 'bg-white/10 text-gray-300 hover:bg-white/20 hover:text-white',
 		)}
-		aria-pressed={isActive}
+		role="tab"
+		aria-selected={isActive}
 	>
 		{category === 'featured' && (
 			<Icon name="star" size={16} className={cn(isActive ? 'text-yellow-300' : 'text-yellow-400')} />

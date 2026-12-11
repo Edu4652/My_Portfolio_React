@@ -188,6 +188,7 @@ const HeroSection: React.FC = () => {
 							href={personalInfo.github}
 							target="_blank"
 							rel="noopener noreferrer"
+							aria-label="GitHub"
 							whileHover={{ scale: 1.2, y: -5 }}
 							whileTap={{ scale: 0.95 }}
 							className="p-3 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 transition-colors"
@@ -199,6 +200,7 @@ const HeroSection: React.FC = () => {
 							href={personalInfo.linkedin}
 							target="_blank"
 							rel="noopener noreferrer"
+							aria-label="LinkedIn"
 							whileHover={{ scale: 1.2, y: -5 }}
 							whileTap={{ scale: 0.95 }}
 							className="p-3 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 transition-colors"
