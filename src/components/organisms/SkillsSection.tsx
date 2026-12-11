@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import React, { memo, useCallback, useMemo, useState } from 'react';
 import { Reveal } from 'react-awesome-reveal';
+import { GlassLight } from '@/components/atoms/GlassLight';
 import { Icon } from '@/components/atoms/Icon';
 import { SkillCard } from '@/components/molecules/SkillCard';
 import { skills } from '@/data/portfolio';
@@ -132,14 +133,16 @@ const SkillsSection: React.FC = () => {
 						whileInView="visible"
 						className="mt-20 grid grid-cols-1 md:grid-cols-2 gap-8"
 					>
-						<div className="text-center p-6 bg-white/5 rounded-xl border border-white/10">
+						<div className="glass text-center p-6 bg-white/5 rounded-xl border border-white/10">
 							<div className="text-3xl font-bold text-blue-400 mb-2">{skills.length}+</div>
 							<div className="text-gray-400">{t('stats.skills')}</div>
+							<GlassLight />
 						</div>
 
-						<div className="text-center p-6 bg-white/5 rounded-xl border border-white/10">
+						<div className="glass text-center p-6 bg-white/5 rounded-xl border border-white/10">
 							<div className="text-3xl font-bold text-purple-400 mb-2">3+</div>
 							<div className="text-gray-400">{t('stats.years')}</div>
+							<GlassLight />
 						</div>
 					</motion.div>
 				</Reveal>

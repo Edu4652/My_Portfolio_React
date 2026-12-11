@@ -6,6 +6,8 @@ export const env = {
 		email: process.env.NEXT_PUBLIC_PERSONAL_EMAIL || '',
 		location: process.env.NEXT_PUBLIC_PERSONAL_LOCATION || '',
 		websiteUrl: process.env.NEXT_PUBLIC_WEBSITE_URL || '#',
+		/** Versión en Rust del portafolio (Cloudflare Pages). */
+		rustSiteUrl: process.env.NEXT_PUBLIC_RUST_SITE_URL || '#',
 	},
 	socialMedia: {
 		github: process.env.NEXT_PUBLIC_GITHUB_URL || '#',

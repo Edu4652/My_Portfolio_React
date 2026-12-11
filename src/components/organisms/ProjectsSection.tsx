@@ -1,8 +1,8 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { useTranslations } from 'next-intl';
-import React, { memo, useCallback, useMemo } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import { Reveal } from 'react-awesome-reveal';
 import { Button } from '@/components/atoms/Button';
 import { Icon, IconName } from '@/components/atoms/Icon';
@@ -10,6 +10,7 @@ import { ScrollReveal } from '@/components/atoms/ScrollReveal';
 import { ProjectCard } from '@/components/molecules/ProjectCard';
 import { personalInfo, projects } from '@/data/portfolio';
 import { createSlideUpVariant } from '@/utils/animation';
+import { fitTags } from '@/utils/fitTags';
 
 const RotatingIcon = memo<{ name: IconName; size: number; className: string }>(({ name, size, className }) => (
 	<motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}>
@@ -40,6 +41,25 @@ PulsingIcon.displayName = 'PulsingIcon';
 const ProjectsSection: React.FC = () => {
 	const t = useTranslations('projects');
 	const featuredProjects = useMemo(() => projects.filter((project) => project.featured), []);
+	const locale = useLocale();
+
+	// Etiquetas que caben en cada card: tras pintar, al cambiar de idioma (cambia el largo
+	// del texto) y al cambiar el tamaño de la ventana.
+	useEffect(() => {
+		const frame = requestAnimationFrame(fitTags);
+		const onResize = () => requestAnimationFrame(fitTags);
+		addEventListener('resize', onResize);
+		// Las fuentes web cambian el ancho del texto: se recalcula cuando terminan de cargar.
+		let alive = true;
+		document.fonts?.ready.then(() => alive && requestAnimationFrame(fitTags));
+		addEventListener('load', onResize, { once: true });
+		return () => {
+			alive = false;
+			cancelAnimationFrame(frame);
+			removeEventListener('resize', onResize);
+			removeEventListener('load', onResize);
+		};
+	}, [locale]);
 
 	const handleGitHubClick = useCallback(() => {
 		window.open(personalInfo.github, '_blank', 'noopener,noreferrer');

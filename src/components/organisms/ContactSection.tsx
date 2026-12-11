@@ -4,10 +4,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import React, { memo, useCallback, useEffect } from 'react';
 import { Button } from '@/components/atoms/Button';
+import { GlassLight } from '@/components/atoms/GlassLight';
 import { Icon, IconName } from '@/components/atoms/Icon';
 import { personalInfo } from '@/data/portfolio';
-import { env } from '@/lib/env';
 import { useFormSubmit } from '@/hooks';
+import { env } from '@/lib/env';
 import { initEmailJS, sendEmail } from '@/services/email.service';
 import { ContactFormData } from '@/types';
 import { createSlideUpVariant } from '@/utils/animation';
@@ -153,7 +154,7 @@ const ContactSection: React.FC = () => {
 						initial={{ opacity: 0, x: -30 }}
 						whileInView={{ opacity: 1, x: 0 }}
 						transition={{ duration: 0.6 }}
-						className="nest nest-pad bg-black/35 backdrop-blur-md border border-white/20 relative"
+						className="glass nest nest-pad bg-black/35 backdrop-blur-md border border-white/20 relative"
 					>
 						{(isSubmitting || status.type) && (
 							<div className="absolute inset-0 bg-black/20 rounded-[inherit] z-10" />
@@ -249,6 +250,7 @@ const ContactSection: React.FC = () => {
 								{isSubmitting ? t('form.sending') : t('form.send')}
 							</Button>
 						</form>
+						<GlassLight />
 
 						<AnimatePresence>
 							{isSubmitting && (

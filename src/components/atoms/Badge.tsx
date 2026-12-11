@@ -35,9 +35,15 @@ interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement>, VariantProps
 const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
 	({ className, variant, size, children, animated = false, style, ...props }, ref) => {
 		if (animated) {
+			// `hidden` y atributos `data-*` también en la versión animada (p. ej. las etiquetas
+			// de proyecto que muestra u oculta fitTags).
+			const passthrough = Object.fromEntries(
+				Object.entries(props).filter(([key]) => key === 'hidden' || key.startsWith('data-')),
+			);
 			return (
 				<motion.span
 					ref={ref}
+					{...passthrough}
 					className={cn(badgeVariants({ variant, size, className }))}
 					initial={{ opacity: 0, scale: 0.8 }}
 					animate={{ opacity: 1, scale: 1 }}

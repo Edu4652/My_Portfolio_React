@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import React, { memo, useCallback } from 'react';
 import { Reveal } from 'react-awesome-reveal';
 import { Button } from '@/components/atoms/Button';
+import { GlassLight } from '@/components/atoms/GlassLight';
 import { Icon } from '@/components/atoms/Icon';
 import { ExperienceCard } from '@/components/molecules/ExperienceCard';
 import { experiences } from '@/data/portfolio';
@@ -56,7 +57,7 @@ const ExperienceSection: React.FC = () => {
 							variants={createSlideUpVariant()}
 							initial="hidden"
 							whileInView="visible"
-							className="bg-gradient-to-r from-green-500/10 to-blue-500/10 rounded-2xl p-8 border border-green-500/20"
+							className="glass bg-gradient-to-r from-green-500/10 to-blue-500/10 rounded-2xl p-8 border border-green-500/20"
 						>
 							<h3 className="text-2xl font-bold mb-4">
 								<span className="text-green-400">{t('readyTitle')}</span>
@@ -73,6 +74,7 @@ const ExperienceSection: React.FC = () => {
 									{tContact('contact')}
 								</Button>
 							</div>
+							<GlassLight />
 						</motion.div>
 					</motion.div>
 				</Reveal>

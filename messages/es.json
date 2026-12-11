@@ -37,8 +37,13 @@
 			"desktop": "Escritorio"
 		},
 		"items": {
+			"portfoliorust": {
+				"title": "Portafolio en Rust",
+				"description": "Este mismo portafolio, migrado de React a Rust y WebAssembly (Leptos) por rendimiento: Lighthouse 100 frente a 42, más de 4 veces más ligero y fluido en móvil. Páginas estáticas por idioma hidratadas con WASM.",
+				"longDescription": "Este mismo portafolio, migrado de React a Rust y WebAssembly (Leptos) por rendimiento: Lighthouse 100 frente a 42, más de 4 veces más ligero y fluido en móvil. Páginas estáticas por idioma hidratadas con WASM."
+			},
 			"portfoliowebsite": {
-				"title": "Portafolio Personal",
+				"title": "Portafolio Personal (React)",
 				"description": "Sitio web personal desarrollado con React, TypeScript y Next.js. Incluye animaciones avanzadas, efectos de partículas, cursor personalizado y diseño responsive.",
 				"longDescription": "Sitio web personal desarrollado con React, TypeScript y Next.js. Incluye animaciones avanzadas, efectos de partículas, cursor personalizado y diseño responsive. Demuestra mis habilidades en desarrollo frontend moderno con una experiencia de usuario fluida e interactiva. Implementa WebGL para efectos visuales, animaciones con Framer Motion y un diseño completamente responsive."
 			}
@@ -184,4 +189,3 @@
 		"keywords": "desarrollador, react, typescript, nodejs, fullstack, javascript, desarrollo web"
 	}
 }
-

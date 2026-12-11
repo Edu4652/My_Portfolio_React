@@ -4,6 +4,7 @@ import { motion, useAnimation, useInView } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import React, { memo, useEffect, useRef } from 'react';
 import { Badge } from '@/components/atoms/Badge';
+import { GlassLight } from '@/components/atoms/GlassLight';
 import { Icon, type IconName } from '@/components/atoms/Icon';
 import { Skill, SkillCategory } from '@/types';
 import { cn } from '@/utils';
@@ -73,7 +74,7 @@ const SkillCard: React.FC<SkillCardProps> = ({ skill, index = 0, className }) =>
 			transition={{ duration: 0.4, delay: index * 0.1 }}
 			whileHover={{ y: -5, transition: { duration: 0, ease: 'easeOut', delay: 0 } }}
 			className={cn(
-				'group nest nest-pad relative border backdrop-blur-sm',
+				'glass group nest nest-pad relative border backdrop-blur-sm',
 				'hover:shadow-lg hover:scale-[1.02] transition-all duration-150 ease-out',
 				CATEGORY_STYLES[skill.category],
 				className,
@@ -102,6 +103,7 @@ const SkillCard: React.FC<SkillCardProps> = ({ skill, index = 0, className }) =>
 			</div>
 
 			<div className="absolute inset-0 bg-gradient-to-r from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-[inherit] pointer-events-none" />
+			<GlassLight />
 		</motion.div>
 	);
 };

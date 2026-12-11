@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import React, { memo } from 'react';
 import { Badge } from '@/components/atoms/Badge';
+import { GlassLight } from '@/components/atoms/GlassLight';
 import { Icon } from '@/components/atoms/Icon';
 import { Project } from '@/types';
 import { cn } from '@/utils';
@@ -35,17 +36,17 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index = 0, className
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.5, delay: index * 0.1 }}
 			className={cn(
-				'group nest relative overflow-hidden bg-white/5 backdrop-blur-sm border border-white/10',
+				'glass group nest relative flex h-full flex-col overflow-hidden bg-white/5 backdrop-blur-sm border border-white/10',
 				'hover:bg-white/10 hover:border-white/20 transition-all duration-300',
 				className,
 			)}
 		>
-			<div className="relative h-48 overflow-hidden">
+			<div className="glass-top relative h-48 shrink-0 overflow-hidden">
 				<Image
 					src={project.image}
 					alt={project.title}
 					fill
-					className="object-cover transition-transform duration-300 group-hover:scale-105"
+					className="object-cover object-top transition-transform duration-300 group-hover:scale-105"
 				/>
 				<div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
@@ -59,7 +60,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index = 0, className
 				)}
 			</div>
 
-			<div className="nest-pad">
+			<div className="nest-pad flex flex-1 flex-col">
 				<div className="mb-4">
 					<h3 className="text-xl font-bold text-white mb-2 group-hover:text-blue-300 transition-colors">
 						{getProjectTitle(project.id)}
@@ -67,26 +68,29 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index = 0, className
 					<p className="text-gray-300 text-sm leading-relaxed">{getProjectDescription(project.id)}</p>
 				</div>
 
-				<div className="flex flex-wrap gap-2 mb-6">
-					{project.technologies.slice(0, 4).map((tech, techIndex) => (
+				{/* Todas las tecnologías van en el HTML; las que pasan de 4 empiezan ocultas y
+				    fitTags (ProjectsSection) muestra las que quepan en el hueco libre. */}
+				<div className="tech-tags flex flex-wrap gap-2 mb-6">
+					{project.technologies.map((tech, techIndex) => (
 						<Badge
 							key={tech}
 							variant="glass"
 							size="sm"
 							animated
-							style={{ animationDelay: `${techIndex * 0.1}s` }}
+							style={{ animationDelay: `${Math.min(techIndex, 3) * 0.1}s` }}
+							{...(techIndex >= 4 ? { hidden: true, 'data-extra': '' } : {})}
 						>
 							{tech}
 						</Badge>
 					))}
 					{project.technologies.length > 4 && (
-						<Badge variant="glass" size="sm">
+						<Badge variant="glass" size="sm" className="tech-more">
 							+{project.technologies.length - 4}
 						</Badge>
 					)}
 				</div>
 
-				<div className="flex gap-3 items-center">
+				<div className="mt-auto flex gap-3 items-center">
 					{project.liveUrl && (
 						<Link
 							href={project.liveUrl}
@@ -114,6 +118,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index = 0, className
 			</div>
 
 			<div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+			<GlassLight />
 		</motion.div>
 	);
 };

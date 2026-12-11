@@ -37,8 +37,13 @@
 			"desktop": "Escriptori"
 		},
 		"items": {
+			"portfoliorust": {
+				"title": "Portafoli en Rust",
+				"description": "Aquest mateix portafoli, migrat de React a Rust i WebAssembly (Leptos) per rendiment: Lighthouse 100 davant de 42, més de 4 vegades més lleuger i fluid al mòbil. Pàgines estàtiques per idioma hidratades amb WASM.",
+				"longDescription": "Aquest mateix portafoli, migrat de React a Rust i WebAssembly (Leptos) per rendiment: Lighthouse 100 davant de 42, més de 4 vegades més lleuger i fluid al mòbil. Pàgines estàtiques per idioma hidratades amb WASM."
+			},
 			"portfoliowebsite": {
-				"title": "Portafoli Personal",
+				"title": "Portafoli Personal (React)",
 				"description": "Lloc web personal desenvolupat amb React, TypeScript i Next.js. Inclou animacions avançades, efectes de partícules, cursor personalitzat i disseny responsive.",
 				"longDescription": "Lloc web personal desenvolupat amb React, TypeScript i Next.js. Inclou animacions avançades, efectes de partícules, cursor personalitzat i disseny responsive. Demostra les meves habilitats en desenvolupament frontend modern amb una experiència d'usuari fluida i interactiva. Implementa WebGL per a efectes visuals, animacions amb Framer Motion i un disseny completament responsive."
 			}

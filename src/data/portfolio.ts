@@ -11,17 +11,30 @@ export const navigationItems: readonly NavItem[] = [
 
 export const projects: readonly Project[] = [
 	{
+		id: 'portfolio-rust',
+		title: 'Portfolio en Rust',
+		description: 'Este mismo portafolio, migrado de React a Rust y WebAssembly (Leptos) por rendimiento.',
+		longDescription:
+			'Este mismo portafolio, migrado de React a Rust y WebAssembly (Leptos) por rendimiento: páginas estáticas por idioma hidratadas con WASM.',
+		image: '/images/projects/portfolio-rust.webp',
+		technologies: ['Rust', 'Leptos', 'WebAssembly', 'Tailwind CSS', 'WebGL2', 'SSG'],
+		liveUrl: env.personalInfo.rustSiteUrl,
+		githubUrl: `${env.socialMedia.github}/My_Portfolio_Rust`,
+		featured: true,
+		category: ProjectCategory.Web,
+	},
+	{
 		id: 'portfolio-website',
 		title: 'Portfolio Personal',
 		description:
 			'Sitio web personal desarrollado con React, TypeScript y Next.js. Incluye animaciones avanzadas, efectos de partículas, cursor personalizado y diseño responsive.',
 		longDescription:
 			'Sitio web personal desarrollado con React, TypeScript y Next.js. Incluye animaciones avanzadas, efectos de partículas, cursor personalizado y diseño responsive. Demuestra mis habilidades en desarrollo frontend moderno con una experiencia de usuario fluida e interactiva. Implementa WebGL para efectos visuales, animaciones con Framer Motion y un diseño completamente responsive.',
-		image: '/images/projects/portfolio-screenshot.png',
+		image: '/images/projects/portfolio-screenshot.webp',
 		technologies: ['React', 'TypeScript', 'Next.js', 'Tailwind CSS', 'Framer Motion', 'Lucide Icons'],
 		liveUrl: env.personalInfo.websiteUrl,
 		githubUrl: `${env.socialMedia.github}/My_Portfolio_React`,
-		featured: true,
+		featured: false,
 		category: ProjectCategory.Web,
 	},
 ] as const;

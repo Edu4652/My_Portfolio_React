@@ -564,3 +564,181 @@ footer.group:hover ~ * .footer-blur-target {
 		display: none;
 	}
 }
+
+/* ═══ Igual que la versión Rust (style.css) ═══════════════════════════════════ */
+/* ── Cristal simple (estilo iOS, pensado para rendimiento) ─────────────────────
+   Solo las cards (`.glass`); botones, chips y menús conservan su estilo original.
+   Todo estático, se pinta una vez: fondo translúcido (el de cada card), bisel (luz
+   arriba, grosor abajo), canto especular fijo con la luz arriba a la izquierda, leve
+   dispersión de color abajo y sombra corta. Sin `backdrop-filter` (lo caro del
+   glassmorphism: se recalcula cada fotograma que cambia lo de detrás, y aquí detrás hay
+   tinta y partículas animadas) y sin refracción SVG: cada uno costaba entre un 15 % y
+   un 50 % de fps en escritorio. Con ratón, la luz sigue al puntero (más abajo). */
+.glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  /* Bisel estático (se ve sin luz: móvil, ratón quieto): franja lechosa difuminada en
+     todo el contorno, más luz en el canto superior y grosor en el inferior. */
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.28),
+    inset 0 -2px 0 -1px rgb(0 0 0 / 0.3),
+    inset 0 0 0.7rem 0 rgb(255 255 255 / 0.08),
+    inset 0 0.45rem 0.7rem -0.35rem rgb(255 255 255 / 0.15),
+    inset 0 -0.45rem 0.7rem -0.35rem rgb(0 0 0 / 0.2),
+    0 0.5rem 1rem -0.5rem rgb(0 0 0 / 0.4);
+}
+/* Escritorio: la luz del ratón sustituye al canto y reflejo fijos, así que lejos del
+   ratón el bisel estático se marca un pelín más para que se note el cristal. */
+html.mouse-light .glass {
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.3),
+    inset 0 -2px 0 -1px rgb(0 0 0 / 0.32),
+    inset 0 0 0.7rem 0 rgb(255 255 255 / 0.1),
+    inset 0 0.45rem 0.7rem -0.35rem rgb(255 255 255 / 0.18),
+    inset 0 -0.45rem 0.7rem -0.35rem rgb(0 0 0 / 0.24),
+    0 0.5rem 1rem -0.5rem rgb(0 0 0 / 0.4);
+}
+.glass:not(.absolute, .fixed, .sticky) { position: relative; }
+/* Reflejo interior fijo: la luz entra arriba a la izquierda y deja un eco tenue abajo a
+   la derecha. Un degradado estático en su propia capa: se pinta una vez (coste de un
+   fondo normal) y no pisa los fondos en degradado de las cards (la verde). */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 85% at 0% 0%, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.04) 40%, transparent 65%),
+    radial-gradient(80% 60% at 100% 100%, rgb(255 255 255 / 0.05), transparent 60%);
+  pointer-events: none;
+}
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background:
+    linear-gradient(90deg, transparent 35%, rgb(255 140 160 / 0.5) 48%, rgb(255 230 140 / 0.5) 54%,
+      rgb(140 255 210 / 0.5) 60%, rgb(140 170 255 / 0.5) 66%, transparent 78%) bottom / 100% 40% no-repeat,
+    linear-gradient(135deg,
+      rgb(255 255 255 / 0.75) 0%, rgb(255 255 255 / 0.25) 22%, rgb(255 255 255 / 0.07) 45%,
+      rgb(255 255 255 / 0.07) 70%, rgb(255 255 255 / 0.2) 90%, rgb(255 255 255 / 0.35) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  pointer-events: none;
+}
+/* Con ratón (`html.mouse-light`, motion::light_follow) el canto y el reflejo siguen al
+   puntero: un foco de 40rem de radio ya pintado (5rem escalado ×16: textura mínima en la
+   GPU) que solo se desplaza con `transform`, ~30 veces por segundo como mucho. Sin
+   `backdrop-filter`, moverlo es solo composición. Los fijos de arriba quedan para táctil. */
+.glass-light, .glass-sheen {
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  contain: paint;
+}
+html.mouse-light :is(.glass-light, .glass-sheen) { display: block; }
+html.mouse-light .glass::before { display: none; }
+html.mouse-light .glass::after {
+  background:
+    linear-gradient(90deg, transparent 35%, rgb(255 140 160 / 0.5) 48%, rgb(255 230 140 / 0.5) 54%,
+      rgb(140 255 210 / 0.5) 60%, rgb(140 170 255 / 0.5) 66%, transparent 78%) bottom / 100% 40% no-repeat,
+    rgb(255 255 255 / 0.08);
+}
+/* Canto + bisel curvado en una sola capa enmascarada (cada capa con máscara y contenido
+   en movimiento se recompone cada fotograma: dos costaban ~30 % de fps). Máscara fija:
+   opaca en el primer 1px (canto nítido) y luego se difumina en ~20px (bisel). Luz
+   concentrada y gris fría, no blanca: el bisel varía a lo largo del borde (referencia WWDC25). Con la
+   luz cerca, el borde se vuelve lechoso y se apaga hacia dentro y a lo largo del canto,
+   como la luz sobre el cristal curvado de iOS. */
+.glass-light {
+  -webkit-mask:
+    linear-gradient(to bottom, #000 0 1px, rgb(0 0 0 / 0.42) 1.5px, rgb(0 0 0 / 0.26) 5px, rgb(0 0 0 / 0.12) 10px, rgb(0 0 0 / 0.04) 15px, transparent 20px),
+    linear-gradient(to top, #000 0 1px, rgb(0 0 0 / 0.42) 1.5px, rgb(0 0 0 / 0.26) 5px, rgb(0 0 0 / 0.12) 10px, rgb(0 0 0 / 0.04) 15px, transparent 20px),
+    linear-gradient(to right, #000 0 1px, rgb(0 0 0 / 0.42) 1.5px, rgb(0 0 0 / 0.26) 5px, rgb(0 0 0 / 0.12) 10px, rgb(0 0 0 / 0.04) 15px, transparent 20px),
+    linear-gradient(to left, #000 0 1px, rgb(0 0 0 / 0.42) 1.5px, rgb(0 0 0 / 0.26) 5px, rgb(0 0 0 / 0.12) 10px, rgb(0 0 0 / 0.04) 15px, transparent 20px);
+  mask:
+    linear-gradient(to bottom, #000 0 1px, rgb(0 0 0 / 0.42) 1.5px, rgb(0 0 0 / 0.26) 5px, rgb(0 0 0 / 0.12) 10px, rgb(0 0 0 / 0.04) 15px, transparent 20px),
+    linear-gradient(to top, #000 0 1px, rgb(0 0 0 / 0.42) 1.5px, rgb(0 0 0 / 0.26) 5px, rgb(0 0 0 / 0.12) 10px, rgb(0 0 0 / 0.04) 15px, transparent 20px),
+    linear-gradient(to right, #000 0 1px, rgb(0 0 0 / 0.42) 1.5px, rgb(0 0 0 / 0.26) 5px, rgb(0 0 0 / 0.12) 10px, rgb(0 0 0 / 0.04) 15px, transparent 20px),
+    linear-gradient(to left, #000 0 1px, rgb(0 0 0 / 0.42) 1.5px, rgb(0 0 0 / 0.26) 5px, rgb(0 0 0 / 0.12) 10px, rgb(0 0 0 / 0.04) 15px, transparent 20px);
+}
+:is(.glass-light, .glass-sheen) > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5rem;
+  height: 5rem;
+  transform: translate(-2.5rem, -2.5rem) scale(16);
+  will-change: transform;
+}
+.glass-light > i {
+  background: radial-gradient(closest-side,
+    rgb(236 242 255 / 0.85), rgb(226 234 250 / 0.52) 7%, rgb(220 228 245 / 0.3) 16%,
+    rgb(214 222 240 / 0.15) 28%, rgb(210 218 238 / 0.06) 42%, transparent 60%);
+}
+.glass-sheen > i {
+  background: radial-gradient(closest-side, rgb(230 238 255 / 0.08), rgb(230 238 255 / 0.03) 30%, transparent 55%);
+}
+/* Bisel WebGL (crate::glass): con WebGL2 y ratón, cada card lleva un <canvas> con su
+   canto, bisel curvado y brillo, dibujado por un único WebGL2 fuera de pantalla. Va
+   dentro de la card, así que se mueve con ella en el scroll. Las capas CSS se apagan. */
+.glass-canvas {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+html.glass-gl .glass-canvas { display: block; }
+html.glass-gl :is(.glass-light, .glass-sheen) { display: none; }
+/* Safari (y a veces Chrome con GPU) deja de recortar con la forma redondeada de la card a
+   un hijo animado con transform (el zoom de la foto en hover): asomaba la esquina
+   cuadrada. `isolation` es el remedio clásico y `.glass-top` hace que el propio marco
+   de la foto recorte con las esquinas superiores de la card. */
+.glass.overflow-hidden { isolation: isolate; }
+.glass > .absolute.inset-0 { border-radius: inherit; corner-shape: inherit; }
+.glass-top {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  corner-shape: inherit;
+}
+
+/* ── Esquinas continuas de iOS (squircle / superelipse / "continuous corner") ──
+   La esquina de `UIBezierPath(roundedRect:cornerRadius:)` (iOS 7+) empieza a 1.528 veces
+   el radio nominal y su curva coincide con `superellipse(1.82)` (ajuste por mínimos
+   cuadrados sobre sus puntos de control: error 0.4 % frente a 1.2 % de `squircle` y
+   ~10 % de la esquina redonda). Así que: radio CSS = 1.528 × radio nominal.
+   Solo en las cards (`.glass`) y donde el navegador soporta `corner-shape` (Chromium
+   139+; sin soporte quedan redondeadas). Solo con ratón (escritorio): en móvil recortar el
+   cristal con esta forma costaba ~30 % del scroll. */
+@supports (corner-shape: superellipse(1.82)) { @media (pointer: fine) {
+  .glass, .glass::before, .glass::after {
+    corner-shape: superellipse(1.82);
+  }
+  .glass.nest { border-radius: calc(var(--nest-r) * 1.528); }
+  .glass.rounded-2xl { border-radius: calc(1.75rem * 1.528); }
+  .glass.rounded-xl { border-radius: calc(1.25rem * 1.528); }
+} }
+
+/* Portada: en móviles bajos el saludo quedaba bajo la cabecera fija. Se reserva arriba
+   la altura de la cabecera y la sección crece con su contenido (como en la versión Rust). */
+.hero-section-adaptive,
+#home {
+	height: auto;
+	padding-top: 6.25rem;
+	padding-bottom: 5rem;
+}
+
+/* Etiquetas de proyecto ocultas por fitTags: `hidden` debe ganar al inline-flex del chip
+   (en Tailwind 3 el preflight no lo fuerza con !important). */
+.tech-tags > [hidden] {
+	display: none !important;
+}
