@@ -19,7 +19,7 @@ console.log(`🚀 Starting development server on port ${port}...`);
 // Start Next.js development server with custom port
 const child = spawn(
   "npx",
-  ["next", "dev", "--turbopack", "-p", port.toString()],
+  ["next", "dev", "-p", port.toString()],
   {
     stdio: "inherit",
     shell: true,

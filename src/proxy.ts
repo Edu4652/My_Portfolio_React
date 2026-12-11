@@ -1,3 +1,4 @@
+// Next 16: «proxy» sustituye a la convención «middleware» (mismo comportamiento).
 import createMiddleware from 'next-intl/middleware';
 import { defaultLocale, locales } from './i18n/config';
 
