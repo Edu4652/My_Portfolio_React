@@ -26,7 +26,9 @@ export function PageTransition({ children, className = '' }: PageTransitionProps
 
 	const pageVariants = {
 		initial: {
-			opacity: 0,
+			// 0.01 y no 0: envuelve toda la página y con 0 el LCP esperaba al JavaScript
+			// (Chrome no cuenta como pintado lo que tiene opacidad 0).
+			opacity: 0.01,
 			y: 50,
 			scale: 0.95,
 		},

@@ -26,10 +26,42 @@ function FluidSimulation({
 	const canvasRef = useRef(null);
 	// Al recuperar un contexto WebGL perdido (móvil al volver de otra app) se reinicia todo.
 	const [epoch, setEpoch] = useState(0);
+	// Arranque diferido (como la versión Rust): nada de WebGL hasta el primer movimiento o
+	// toque, así la carga de la página no paga la compilación de shaders. El primer toque
+	// se guarda para que también salpique.
+	const [active, setActive] = useState(false);
+	const firstTouch = useRef<{ x: number; y: number; lifted: boolean } | null>(null);
+
+	useEffect(() => {
+		if (active) return;
+		const ac = new AbortController();
+		const opts = { signal: ac.signal, passive: true, once: true };
+		const go = () => setActive(true);
+		addEventListener('pointermove', go, opts);
+		addEventListener('pointerdown', go, opts);
+		addEventListener(
+			'touchstart',
+			(e) => {
+				const t = e.touches[0];
+				if (t) firstTouch.current = { x: t.clientX, y: t.clientY, lifted: false };
+				setActive(true);
+			},
+			opts,
+		);
+		// Si el dedo se levanta antes de que arranque la tinta, no debe quedar «apoyado».
+		addEventListener(
+			'touchend',
+			() => {
+				if (firstTouch.current) firstTouch.current.lifted = true;
+			},
+			{ signal: ac.signal, passive: true },
+		);
+		return () => ac.abort();
+	}, [active]);
 
 	useEffect(() => {
 		const canvas = canvasRef.current;
-		if (!canvas) return;
+		if (!canvas || !active) return;
 		// Todos los listeners de esta ejecución se quitan juntos al limpiar el efecto.
 		const ac = new AbortController();
 		const signal = ac.signal;
@@ -1245,11 +1277,23 @@ function FluidSimulation({
 		});
 
 		updateFrame();
+		// El toque que despertó la tinta también salpica (con el dedo aún apoyado).
+		const first = firstTouch.current;
+		firstTouch.current = null;
+		if (first) {
+			anchor = { x: first.x, pageY: first.y + scrollY, at: scrollY };
+			const pointer = pointers[0];
+			updatePointerDownData(pointer, 0, scaleByPixelRatio(first.x), scaleByPixelRatio(first.y));
+			clickSplat(pointer);
+			pointer.held = !first.lifted;
+			if (first.lifted) anchor = null;
+		}
 		return () => {
 			disposed = true;
 			ac.abort();
 		};
 	}, [
+		active,
 		epoch,
 		SIM_RESOLUTION,
 		DYE_RESOLUTION,
