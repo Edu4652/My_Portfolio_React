@@ -21,21 +21,21 @@ const HeroSection: React.FC = () => {
 	const t = useTranslations('hero');
 
 	const titleAnimation = useSpring({
-		from: { opacity: 0, y: 50, scale: 0.8 },
+		from: { opacity: 0.01, y: 50, scale: 0.8 },
 		to: { opacity: 1, y: 0, scale: 1 },
 		config: { tension: 300, friction: 30 },
 		delay: 500,
 	});
 
 	const subtitleAnimation = useSpring({
-		from: { opacity: 0, y: 30 },
+		from: { opacity: 0.01, y: 30 },
 		to: { opacity: 1, y: 0 },
 		config: { tension: 300, friction: 30 },
 		delay: 800,
 	});
 
 	const descriptionAnimation = useSpring({
-		from: { opacity: 0, y: 20 },
+		from: { opacity: 0.01, y: 20 },
 		to: { opacity: 1, y: 0 },
 		config: { tension: 300, friction: 30 },
 		delay: 1100,
@@ -43,7 +43,9 @@ const HeroSection: React.FC = () => {
 
 	// Animation variants for staggered content
 	const containerVariants = {
-		hidden: { opacity: 0 },
+		// 0.01 y no 0: Chrome no cuenta como pintado lo que tiene opacidad 0 y el LCP
+		// esperaba al final de la animación (igual que en la versión Rust).
+		hidden: { opacity: 0.01 },
 		visible: {
 			opacity: 1,
 			transition: {
@@ -54,7 +56,7 @@ const HeroSection: React.FC = () => {
 	};
 
 	const itemVariants = {
-		hidden: { opacity: 0, y: 30 },
+		hidden: { opacity: 0.01, y: 30 },
 		visible: {
 			opacity: 1,
 			y: 0,

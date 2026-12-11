@@ -1,5 +1,11 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+/** Sin entrada en este tiempo la tinta ya es invisible: el bucle se detiene (GPU a 0 %). */
+const IDLE_MS = 2000;
+/** Dedo quieto: empuje aleatorio por fotograma y fracción del color de un trazo. */
+const HOLD_FORCE = 45;
+const HOLD_COLOR = 0.25;
 
 function FluidSimulation({
 	SIM_RESOLUTION = 128,
@@ -18,10 +24,18 @@ function FluidSimulation({
 	TRANSPARENT = true,
 }) {
 	const canvasRef = useRef(null);
+	// Al recuperar un contexto WebGL perdido (móvil al volver de otra app) se reinicia todo.
+	const [epoch, setEpoch] = useState(0);
 
 	useEffect(() => {
 		const canvas = canvasRef.current;
 		if (!canvas) return;
+		// Todos los listeners de esta ejecución se quitan juntos al limpiar el efecto.
+		const ac = new AbortController();
+		const signal = ac.signal;
+		let disposed = false;
+		// Pantallas táctiles: menos resolución de tinta y DPR 1 (como la versión Rust).
+		const touchScreen = matchMedia('(pointer: coarse)').matches;
 
 		// Define interface for pointer object
 		interface Pointer {
@@ -33,6 +47,7 @@ function FluidSimulation({
 			deltaX: number;
 			deltaY: number;
 			down: boolean;
+			held: boolean;
 			moved: boolean;
 			color: number[];
 		}
@@ -47,6 +62,7 @@ function FluidSimulation({
 			this.deltaX = 0;
 			this.deltaY = 0;
 			this.down = false;
+			this.held = false;
 			this.moved = false;
 			this.color = [0, 0, 0];
 		}
@@ -68,6 +84,8 @@ function FluidSimulation({
 			BACK_COLOR,
 			TRANSPARENT,
 		};
+
+		if (touchScreen) config.DYE_RESOLUTION = Math.min(config.DYE_RESOLUTION, 512);
 
 		const pointers = [new (PointerPrototype as any)()];
 
@@ -804,7 +822,28 @@ function FluidSimulation({
 		let lastUpdateTime = Date.now();
 		let colorUpdateTimer = 0.0;
 
+		let lastInput = performance.now();
+		let running = true;
+		/** Despierta el bucle si estaba en reposo. */
+		function wake() {
+			lastInput = performance.now();
+			if (!running && !disposed) {
+				running = true;
+				lastUpdateTime = Date.now();
+				requestAnimationFrame(updateFrame);
+			}
+		}
+
 		function updateFrame() {
+			if (disposed) return;
+			if (performance.now() - lastInput > IDLE_MS && !pointers[0].held) {
+				// Reposo: la tinta ya no se ve; se limpia el lienzo y se para el bucle.
+				running = false;
+				gl?.bindFramebuffer(gl.FRAMEBUFFER, null);
+				gl?.clearColor(0, 0, 0, 0);
+				gl?.clear(gl.COLOR_BUFFER_BIT);
+				return;
+			}
 			const dt = calcDeltaTime();
 			if (resizeCanvas()) initFramebuffers();
 			updateColors(dt);
@@ -851,6 +890,16 @@ function FluidSimulation({
 				if (p.moved) {
 					p.moved = false;
 					splatPointer(p);
+				} else if (p.held) {
+					// Dedo quieto: brota tinta en un remolino suave.
+					const angle = Math.random() * Math.PI * 2;
+					const c = p.color;
+					splat(p.texcoordX, p.texcoordY, Math.cos(angle) * HOLD_FORCE, Math.sin(angle) * HOLD_FORCE, {
+						r: c.r * HOLD_COLOR,
+						g: c.g * HOLD_COLOR,
+						b: c.b * HOLD_COLOR,
+					});
+					lastInput = performance.now();
 				}
 			});
 		}
@@ -1021,9 +1070,10 @@ function FluidSimulation({
 
 		function generateColor(): { r: number; g: number; b: number } {
 			const c = HSVtoRGB(Math.random(), 1.0, 1.0);
-			c.r *= 0.15;
-			c.g *= 0.15;
-			c.b *= 0.15;
+			// 0.2 (antes 0.15): un poco más visible, igual que la versión Rust.
+			c.r *= 0.2;
+			c.g *= 0.2;
+			c.b *= 0.2;
 			return c;
 		}
 
@@ -1092,7 +1142,7 @@ function FluidSimulation({
 
 		function scaleByPixelRatio(input: number): number {
 			// Más de 2× no se nota y multiplica los píxeles a simular.
-			const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+			const pixelRatio = touchScreen ? 1 : Math.min(window.devicePixelRatio || 1, 2);
 			return Math.floor(input * pixelRatio);
 		}
 
@@ -1106,78 +1156,105 @@ function FluidSimulation({
 			return hash;
 		}
 
-		window.addEventListener('mousedown', (e) => {
-			const pointer = pointers[0];
-			const posX = scaleByPixelRatio(e.clientX);
-			const posY = scaleByPixelRatio(e.clientY);
-			updatePointerDownData(pointer, -1, posX, posY);
-			clickSplat(pointer);
-		});
+		// Ratón/lápiz por pointer events; el dedo va por touch events (el navegador cancela
+		// los pointer events al empezar el scroll y así la estela sigue al dedo).
+		const mouse = (e: PointerEvent) => e.pointerType !== 'touch';
+		window.addEventListener(
+			'pointerdown',
+			(e) => {
+				if (disposed || !mouse(e)) return;
+				const pointer = pointers[0];
+				updatePointerDownData(pointer, -1, scaleByPixelRatio(e.clientX), scaleByPixelRatio(e.clientY));
+				clickSplat(pointer);
+				wake();
+			},
+			{ signal },
+		);
+		window.addEventListener(
+			'pointermove',
+			(e) => {
+				if (disposed || !mouse(e)) return;
+				const pointer = pointers[0];
+				updatePointerMoveData(pointer, scaleByPixelRatio(e.clientX), scaleByPixelRatio(e.clientY), pointer.color);
+				wake();
+			},
+			{ signal, passive: true },
+		);
 
-		document.body.addEventListener('mousemove', function handleFirstMouseMove(e) {
+		// Dedo apoyado: x y punto del documento (y + scroll). Durante el scroll el dedo
+		// arrastra el contenido, así que su punto del documento no cambia: la posición se
+		// deduce del scroll (touchmove llega con retraso y coordenadas antiguas).
+		let anchor: { x: number; pageY: number; at: number } | null = null;
+		const moveTo = (x: number, y: number) => {
 			const pointer = pointers[0];
-			const posX = scaleByPixelRatio(e.clientX);
-			const posY = scaleByPixelRatio(e.clientY);
-			const color = generateColor();
-			// El bucle ya se arrancó al montar: volver a llamar a updateFrame() aquí
-			// creaba un segundo bucle rAF y duplicaba el trabajo de GPU en cada frame.
-			updatePointerMoveData(pointer, posX, posY, color);
-			document.body.removeEventListener('mousemove', handleFirstMouseMove);
-		});
-
-		window.addEventListener('mousemove', (e) => {
-			const pointer = pointers[0];
-			const posX = scaleByPixelRatio(e.clientX);
-			const posY = scaleByPixelRatio(e.clientY);
-			const color = pointer.color;
-			updatePointerMoveData(pointer, posX, posY, color);
-		});
-
-		document.body.addEventListener('touchstart', function handleFirstTouchStart(e) {
-			const touches = e.targetTouches;
-			const pointer = pointers[0];
-			for (let i = 0; i < touches.length; i++) {
-				const posX = scaleByPixelRatio(touches[i].clientX);
-				const posY = scaleByPixelRatio(touches[i].clientY);
-				updatePointerDownData(pointer, touches[i].identifier, posX, posY);
-			}
-			document.body.removeEventListener('touchstart', handleFirstTouchStart);
-		});
-
-		window.addEventListener('touchstart', (e) => {
-			const touches = e.targetTouches;
-			const pointer = pointers[0];
-			for (let i = 0; i < touches.length; i++) {
-				const posX = scaleByPixelRatio(touches[i].clientX);
-				const posY = scaleByPixelRatio(touches[i].clientY);
-				updatePointerDownData(pointer, touches[i].identifier, posX, posY);
-			}
-		});
-
+			updatePointerMoveData(pointer, scaleByPixelRatio(x), scaleByPixelRatio(y), pointer.color);
+			wake();
+		};
+		window.addEventListener(
+			'touchstart',
+			(e) => {
+				const t = e.touches[0];
+				if (disposed || !t) return;
+				anchor = { x: t.clientX, pageY: t.clientY + scrollY, at: scrollY };
+				const pointer = pointers[0];
+				// Tocar salpica como un clic; mantener el dedo deja brotar tinta.
+				updatePointerDownData(pointer, t.identifier, scaleByPixelRatio(t.clientX), scaleByPixelRatio(t.clientY));
+				clickSplat(pointer);
+				pointer.held = true;
+				wake();
+			},
+			{ signal, passive: true },
+		);
 		window.addEventListener(
 			'touchmove',
 			(e) => {
-				const touches = e.targetTouches;
-				const pointer = pointers[0];
-				for (let i = 0; i < touches.length; i++) {
-					const posX = scaleByPixelRatio(touches[i].clientX);
-					const posY = scaleByPixelRatio(touches[i].clientY);
-					updatePointerMoveData(pointer, posX, posY, pointer.color);
-				}
+				const t = e.touches[0];
+				if (disposed || !t) return;
+				const now = scrollY;
+				const pageY = anchor && anchor.at !== now ? anchor.pageY : t.clientY + now;
+				anchor = { x: t.clientX, pageY, at: now };
+				moveTo(t.clientX, pageY - now);
 			},
-			false,
+			{ signal, passive: true },
 		);
-
-		window.addEventListener('touchend', (e) => {
-			const touches = e.changedTouches;
-			const pointer = pointers[0];
-			for (let i = 0; i < touches.length; i++) {
-				updatePointerUpData(pointer);
+		window.addEventListener(
+			'scroll',
+			() => {
+				if (!disposed && anchor) moveTo(anchor.x, anchor.pageY - scrollY);
+			},
+			{ signal, passive: true },
+		);
+		// Se suelta solo cuando no queda ningún dedo; la inercia posterior ya no pinta.
+		const lift = (e: TouchEvent) => {
+			if (e.touches.length === 0) {
+				anchor = null;
+				pointers[0].held = false;
 			}
+		};
+		window.addEventListener('touchend', lift, { signal });
+		window.addEventListener('touchcancel', lift, { signal });
+		// Arrastrar un enlace o imagen corta los eventos de movimiento: se anula.
+		window.addEventListener('dragstart', (e) => e.preventDefault(), { signal });
+		// Contexto WebGL perdido (móvil al cambiar de app): se reinicia al recuperarlo.
+		(canvas as HTMLCanvasElement).addEventListener(
+			'webglcontextlost',
+			(e) => {
+				e.preventDefault();
+				disposed = true;
+			},
+			{ signal },
+		);
+		(canvas as HTMLCanvasElement).addEventListener('webglcontextrestored', () => setEpoch((n) => n + 1), {
+			signal,
 		});
 
 		updateFrame();
+		return () => {
+			disposed = true;
+			ac.abort();
+		};
 	}, [
+		epoch,
 		SIM_RESOLUTION,
 		DYE_RESOLUTION,
 		CAPTURE_RESOLUTION,
