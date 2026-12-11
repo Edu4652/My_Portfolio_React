@@ -1050,10 +1050,6 @@ function FluidSimulation({
 			pointer.color = color;
 		}
 
-		function updatePointerUpData(pointer: any) {
-			pointer.down = false;
-		}
-
 		function correctDeltaX(delta: number) {
 			const aspectRatio =
 				(canvas as unknown as HTMLCanvasElement).width / (canvas as unknown as HTMLCanvasElement).height;
