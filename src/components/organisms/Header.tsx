@@ -183,7 +183,7 @@ const Header: React.FC = () => {
 		>
 			<div
 				className={cn(
-					'w-full transition-all duration-300',
+					'relative z-10 w-full transition-all duration-300',
 					isScrolled || isMobileMenuOpen
 						? 'bg-black/70 backdrop-blur-md border-b border-white/10'
 						: 'bg-transparent',
