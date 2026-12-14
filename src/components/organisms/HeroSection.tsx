@@ -84,7 +84,7 @@ const HeroSection: React.FC = () => {
 			{/* Background gradient */}
 			<div className="absolute inset-0 bg-gradient-to-br from-blue-900/5 via-purple-900/5 to-pink-900/5" />
 
-			<div className="container mx-auto px-4 sm:px-6 relative z-10 w-full">
+			<div className="container mx-auto my-auto px-4 sm:px-6 relative z-10 w-full">
 				<motion.div
 					variants={containerVariants}
 					initial="hidden"
@@ -218,7 +218,7 @@ const HeroSection: React.FC = () => {
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}
 				transition={{ delay: 2, duration: 0.5 }}
-				className="absolute bottom-8 left-1/8 transform -translate-x-1/2 w-full flex justify-center"
+				className="relative mt-8 md:mt-0 md:absolute md:bottom-8 w-full flex justify-center"
 			>
 				<motion.div
 					animate={{ y: [0, 10, 0] }}
