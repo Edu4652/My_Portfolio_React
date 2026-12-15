@@ -126,17 +126,5 @@ module.exports = {
 			},
 		},
 	},
-	plugins: [
-		({ addUtilities }) => {
-			const newUtilities = {
-				// Sin utilidad `.glass`: esa clase es el cristal de las cards (globals.css).
-				'.glass-dark': {
-					background: 'rgba(0, 0, 0, 0.1)',
-					backdropFilter: 'blur(10px)',
-					border: '1px solid rgba(255, 255, 255, 0.1)',
-				},
-			};
-			addUtilities(newUtilities);
-		},
-	],
+	plugins: [],
 };

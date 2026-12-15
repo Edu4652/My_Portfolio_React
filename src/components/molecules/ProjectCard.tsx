@@ -68,8 +68,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index = 0, className
 					<p className="text-gray-300 text-sm leading-relaxed">{getProjectDescription(project.id)}</p>
 				</div>
 
-				{/* Todas las tecnologías van en el HTML; las que pasan de 4 empiezan ocultas y
-				    fitTags (ProjectsSection) muestra las que quepan en el hueco libre. */}
+				{/* All tags are rendered; past the first 4 they start hidden and fitTags
+				    (ProjectsSection) reveals the ones that fit in the free space. */}
 				<div className="tech-tags flex flex-wrap gap-2 mb-6">
 					{project.technologies.map((tech, techIndex) => (
 						<Badge

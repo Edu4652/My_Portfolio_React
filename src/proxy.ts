@@ -1,4 +1,4 @@
-// Next 16: «proxy» sustituye a la convención «middleware» (mismo comportamiento).
+// Next 16 renamed the `middleware` file convention to `proxy`; behavior is the same.
 import createMiddleware from 'next-intl/middleware';
 import { defaultLocale, locales } from './i18n/config';
 

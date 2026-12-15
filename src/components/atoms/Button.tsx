@@ -3,12 +3,7 @@ import { motion } from 'framer-motion';
 import React from 'react';
 import { cn } from '@/utils';
 
-/**
- * Button component variants using class-variance-authority
- * Provides consistent styling with multiple variants
- */
 const buttonVariants = cva(
-	// Base styles for all button variants
 	'inline-flex items-center justify-center rounded-lg font-medium transition-all duration-200 focus:outline-none focus-visible:outline-none disabled:opacity-50 disabled:pointer-events-none',
 	{
 		variants: {
@@ -34,7 +29,6 @@ const buttonVariants = cva(
 	},
 );
 
-// Button props interface extending variant props
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
 	children: React.ReactNode;
 	loading?: boolean;
@@ -42,10 +36,6 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, Var
 	iconPosition?: 'left' | 'right';
 }
 
-/**
- * Reusable Button component with multiple variants and animations
- * Follows atomic design principles with consistent styling
- */
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 	({ className, variant, size, children, loading = false, icon, iconPosition = 'left', disabled, ...props }, ref) => {
 		return (

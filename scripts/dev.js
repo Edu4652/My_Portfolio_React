@@ -1,22 +1,16 @@
 #!/usr/bin/env node
 
-/**
- * Custom development server script
- * Reads PORT from environment variables and starts Next.js dev server
- */
+// Runs `next dev` on PORT from .env.local; Next itself ignores PORT set in .env files.
 
 const { spawn } = require("child_process");
 const path = require("path");
 
-// Load environment variables from .env.local
 require("dotenv").config({ path: path.join(__dirname, "..", ".env.local") });
 
-// Get port from environment or default to 3000
 const port = process.env.PORT || 3000;
 
 console.log(`🚀 Starting development server on port ${port}...`);
 
-// Start Next.js development server with custom port
 const child = spawn(
   "npx",
   ["next", "dev", "-p", port.toString()],
@@ -39,7 +33,7 @@ child.on("exit", (code) => {
   }
 });
 
-// Handle process termination
+// Forward termination signals so the Next process doesn't outlive this wrapper.
 process.on("SIGINT", () => {
   console.log("\n🛑 Shutting down development server...");
   child.kill("SIGINT");

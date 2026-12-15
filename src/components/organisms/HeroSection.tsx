@@ -13,10 +13,6 @@ import { Icon } from '@/components/atoms/Icon';
 import { ConstellationNetwork, LiquidBlob } from '@/components/atoms/ParticleEffects';
 import { personalInfo } from '@/data/portfolio';
 
-/**
- * Hero section component with animated introduction
- * Features gradient text, animated badges, and call-to-action buttons
- */
 const HeroSection: React.FC = () => {
 	const t = useTranslations('hero');
 
@@ -41,10 +37,9 @@ const HeroSection: React.FC = () => {
 		delay: 1100,
 	});
 
-	// Animation variants for staggered content
 	const containerVariants = {
-		// 0.01 y no 0: Chrome no cuenta como pintado lo que tiene opacidad 0 y el LCP
-		// esperaba al final de la animación (igual que en la versión Rust).
+		// 0.01, not 0: Chrome doesn't count opacity-0 content as painted, which delayed LCP
+		// until the animation ended.
 		hidden: { opacity: 0.01 },
 		visible: {
 			opacity: 1,
@@ -66,22 +61,17 @@ const HeroSection: React.FC = () => {
 
 	return (
 		<section id="home" className="hero-section-adaptive flex items-center justify-center relative overflow-hidden">
-			{/* Background effects - siempre al fondo */}
 			<ConstellationNetwork />
 			<AnimatedBackground />
 			<FloatingShapes />
 
-			{/* WebGL Effects */}
 			<FluidSimulation />
 
-			{/* Liquid blobs */}
 			<LiquidBlob size={300} color="rgba(59, 130, 246, 0.05)" className="top-20 left-10" />
 			<LiquidBlob size={200} color="rgba(139, 92, 246, 0.05)" className="bottom-20 right-20" />
 
-			{/* Morphing shapes */}
 			<div className="absolute top-1/3 left-5 opacity-20" />
 
-			{/* Background gradient */}
 			<div className="absolute inset-0 bg-gradient-to-br from-blue-900/5 via-purple-900/5 to-pink-900/5" />
 
 			<div className="container mx-auto my-auto px-4 sm:px-6 relative z-10 w-full">
@@ -91,7 +81,6 @@ const HeroSection: React.FC = () => {
 					animate="visible"
 					className="text-center max-w-4xl mx-auto space-y-4 sm:space-y-6"
 				>
-					{/* Greeting badge */}
 					<motion.div variants={itemVariants} className="mb-3 sm:mb-6">
 						<Badge variant="glass" size="lg" animated>
 							<Icon name="heart" size={16} className="mr-2" />
@@ -99,7 +88,6 @@ const HeroSection: React.FC = () => {
 						</Badge>
 					</motion.div>
 
-					{/* Main heading with advanced animations */}
 					<FloatingElement delay={0.2} distance={5}>
 						<div className="inline-block">
 							<animated.h1
@@ -111,7 +99,6 @@ const HeroSection: React.FC = () => {
 						</div>
 					</FloatingElement>
 
-					{/* Subtitle with spring animation */}
 					<animated.h2
 						style={subtitleAnimation}
 						className="text-xl sm:text-2xl md:text-3xl text-gray-300 mb-2 sm:mb-4"
@@ -119,7 +106,6 @@ const HeroSection: React.FC = () => {
 						{t('title')}
 					</animated.h2>
 
-					{/* Description with spring animation */}
 					<animated.p
 						style={descriptionAnimation}
 						className="text-base sm:text-lg text-gray-500 mb-4 sm:mb-8 max-w-2xl mx-auto leading-relaxed px-4"
@@ -127,7 +113,6 @@ const HeroSection: React.FC = () => {
 						{t('description')}
 					</animated.p>
 
-					{/* Technology badges */}
 					<motion.div variants={itemVariants} className="flex flex-wrap justify-center gap-3 mb-6 sm:mb-12">
 						{['React', 'TypeScript', 'Node.js', 'Next.js'].map((tech, index) => (
 							<motion.div
@@ -143,7 +128,6 @@ const HeroSection: React.FC = () => {
 						))}
 					</motion.div>
 
-					{/* Action buttons with advanced effects */}
 					<motion.div
 						variants={itemVariants}
 						className="flex flex-col sm:flex-row gap-4 sm:gap-12 justify-center items-center px-4"
@@ -184,7 +168,6 @@ const HeroSection: React.FC = () => {
 						</MagneticButton>
 					</motion.div>
 
-					{/* Social links */}
 					<motion.div variants={itemVariants} className="flex justify-center gap-6 mt-12">
 						<motion.a
 							href={personalInfo.github}
@@ -213,7 +196,6 @@ const HeroSection: React.FC = () => {
 				</motion.div>
 			</div>
 
-			{/* Scroll indicator */}
 			<motion.div
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}

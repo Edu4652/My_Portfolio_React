@@ -31,10 +31,6 @@ import {
 import React from 'react';
 import { cn } from '@/utils';
 
-/**
- * Icon component mapping for consistent icon usage
- * Centralized icon management with TypeScript support
- */
 const iconMap = {
 	github: Github,
 	linkedin: Linkedin,
@@ -72,10 +68,8 @@ const iconMap = {
 	javascript: Code,
 } as const;
 
-// Icon name type for TypeScript autocomplete
 export type IconName = keyof typeof iconMap;
 
-// Icon component props interface
 interface IconProps {
 	name: IconName;
 	size?: number | string;
@@ -83,10 +77,6 @@ interface IconProps {
 	color?: string;
 }
 
-/**
- * Reusable Icon component with consistent sizing and styling
- * Provides type-safe icon usage throughout the application
- */
 const Icon: React.FC<IconProps> = ({ name, size = 24, className, color }) => {
 	const IconComponent = iconMap[name];
 

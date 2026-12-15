@@ -70,14 +70,6 @@ export interface ContactFormData extends Record<string, string> {
 	message: string;
 }
 
-export interface ContactFormState {
-	readonly isSubmitting: boolean;
-	readonly status: {
-		readonly type: 'success' | 'error' | null;
-		readonly message: string;
-	};
-}
-
 export interface PersonalInfo {
 	readonly name: string;
 	readonly fullName?: string;
@@ -87,31 +79,6 @@ export interface PersonalInfo {
 	readonly location: string;
 	readonly github: string;
 	readonly linkedin: string;
-}
-
-export interface AnimationVariant {
-	readonly hidden: {
-		readonly opacity: number;
-		readonly y?: number;
-		readonly x?: number;
-		readonly scale?: number;
-	};
-	readonly visible: {
-		readonly opacity: number;
-		readonly y?: number;
-		readonly x?: number;
-		readonly scale?: number;
-		readonly transition?: {
-			readonly duration?: number;
-			readonly delay?: number;
-			readonly ease?: string | number[];
-		};
-	};
-}
-
-export interface ScrollOptions {
-	readonly behavior?: ScrollBehavior;
-	readonly offset?: number;
 }
 
 export interface EmailTemplateParams {
@@ -125,9 +92,3 @@ export interface EmailResponse {
 	readonly success: boolean;
 	readonly message: string;
 }
-
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'glass';
-export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
-export type BadgeVariant = 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'glass' | 'purple';
-export type BadgeSize = 'sm' | 'md' | 'lg';
-export type IconPosition = 'left' | 'right';

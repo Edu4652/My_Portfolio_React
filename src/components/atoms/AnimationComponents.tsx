@@ -4,10 +4,6 @@ import { animated, useSpring } from '@react-spring/web';
 import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 
-/**
- * Floating Element Effect
- * Creates gentle floating animation
- */
 export function FloatingElement({
 	children,
 	delay = 0,
@@ -32,10 +28,6 @@ export function FloatingElement({
 	return <animated.div style={floatAnimation}>{children}</animated.div>;
 }
 
-/**
- * Glitch Text Effect
- * Creates glitch animation for text
- */
 export function GlitchText({ text, className = '' }: { text: string; className?: string }) {
 	const [isGlitching, setIsGlitching] = useState(false);
 
@@ -75,10 +67,6 @@ export function GlitchText({ text, className = '' }: { text: string; className?:
 	);
 }
 
-/**
- * Magnetic Button Effect
- * Creates magnetic attraction on hover
- */
 export function MagneticButton({
 	children,
 	className = '',

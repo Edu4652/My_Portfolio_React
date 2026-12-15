@@ -2,183 +2,8 @@
 
 import { animated, useSpring, useTrail } from '@react-spring/web';
 import { motion } from 'framer-motion';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-interface Particle {
-	id: number;
-	x: number;
-	y: number;
-	vx: number;
-	vy: number;
-	size: number;
-	color: string;
-	life: number;
-	maxLife: number;
-}
-
-/**
- * Interactive Particle System
- * Creates dynamic particle effects that respond to mouse movement
- */
-export function InteractiveParticles() {
-	const [particles, setParticles] = useState<Particle[]>([]);
-	const [_mousePos, setMousePos] = useState({ x: 0, y: 0 });
-	const [_isMouseMoving, setIsMouseMoving] = useState(false);
-
-	const colors = [
-		'#3b82f6', // blue-500
-		'#8b5cf6', // violet-500
-		'#ec4899', // pink-500
-		'#06b6d4', // cyan-500
-		'#10b981', // emerald-500
-	];
-
-	const createParticle = useCallback((x: number, y: number): Particle => {
-		return {
-			id: Math.random(),
-			x,
-			y,
-			vx: (Math.random() - 0.5) * 2,
-			vy: (Math.random() - 0.5) * 2,
-			size: Math.random() * 4 + 1,
-			color: colors[Math.floor(Math.random() * colors.length)],
-			life: 1,
-			maxLife: Math.random() * 60 + 30,
-		};
-	}, []);
-
-	const updateParticles = useCallback(() => {
-		setParticles((prev) => {
-			return prev
-				.map((particle) => ({
-					...particle,
-					x: particle.x + particle.vx,
-					y: particle.y + particle.vy,
-					vx: particle.vx * 0.99,
-					vy: particle.vy * 0.99,
-					life: particle.life - 1 / particle.maxLife,
-				}))
-				.filter((particle) => particle.life > 0);
-		});
-	}, []);
-
-	useEffect(() => {
-		const handleMouseMove = (e: MouseEvent) => {
-			setMousePos({ x: e.clientX, y: e.clientY });
-			setIsMouseMoving(true);
-
-			// Create particles on mouse movement
-			if (Math.random() > 0.7) {
-				setParticles((prev) => [
-					...prev.slice(-50), // Keep only last 50 particles
-					createParticle(e.clientX, e.clientY),
-				]);
-			}
-		};
-
-		const handleMouseStop = () => {
-			setIsMouseMoving(false);
-		};
-
-		let mouseStopTimer: NodeJS.Timeout;
-		const handleMouseMoveWithTimer = (e: MouseEvent) => {
-			handleMouseMove(e);
-			clearTimeout(mouseStopTimer);
-			mouseStopTimer = setTimeout(handleMouseStop, 100);
-		};
-
-		window.addEventListener('mousemove', handleMouseMoveWithTimer);
-
-		const animationFrame = setInterval(updateParticles, 16);
-
-		return () => {
-			window.removeEventListener('mousemove', handleMouseMoveWithTimer);
-			clearInterval(animationFrame);
-			clearTimeout(mouseStopTimer);
-		};
-	}, [createParticle, updateParticles]);
-
-	return (
-		<div className="fixed inset-0 pointer-events-none z-30">
-			{particles.map((particle) => (
-				<motion.div
-					key={particle.id}
-					className="absolute rounded-full"
-					style={{
-						left: particle.x - particle.size / 2,
-						top: particle.y - particle.size / 2,
-						width: particle.size,
-						height: particle.size,
-						backgroundColor: particle.color,
-						opacity: particle.life * 0.6,
-						filter: `blur(${(1 - particle.life) * 2}px)`,
-					}}
-					initial={{ scale: 0 }}
-					animate={{ scale: 1 }}
-					exit={{ scale: 0 }}
-				/>
-			))}
-		</div>
-	);
-}
-
-/**
- * Matrix Rain Effect
- * Creates falling code-like animation
- */
-export function MatrixRain({ className = '' }: { className?: string }) {
-	const [columns, setColumns] = useState<string[][]>([]);
-
-	const chars =
-		'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-
-	useEffect(() => {
-		const columnCount = Math.floor(window.innerWidth / 20);
-		const newColumns = Array.from({ length: columnCount }, () =>
-			Array.from({ length: 20 }, () => chars[Math.floor(Math.random() * chars.length)]),
-		);
-		setColumns(newColumns);
-
-		const interval = setInterval(() => {
-			setColumns((prev) =>
-				prev.map((column) => [chars[Math.floor(Math.random() * chars.length)], ...column.slice(0, -1)]),
-			);
-		}, 100);
-
-		return () => clearInterval(interval);
-	}, []);
-
-	return (
-		<div className={`fixed inset-0 overflow-hidden pointer-events-none z-10 ${className}`}>
-			{columns.map((column, colIndex) => (
-				<div
-					key={colIndex}
-					className="absolute top-0 text-green-400 font-mono text-sm"
-					style={{ left: colIndex * 20 }}
-				>
-					{column.map((char, rowIndex) => (
-						<motion.div
-							key={`${colIndex}-${rowIndex}`}
-							initial={{ opacity: 0 }}
-							animate={{
-								opacity: rowIndex === 0 ? 1 : 0.1 + (0.9 * (column.length - rowIndex)) / column.length,
-							}}
-							transition={{ duration: 0.1 }}
-							style={{ lineHeight: '20px' }}
-						>
-							{char}
-						</motion.div>
-					))}
-				</div>
-			))}
-		</div>
-	);
-}
-
-/**
- * Constellation Network
- * Creates connected dots that form a network pattern
- */
 export function ConstellationNetwork({ className = '' }: { className?: string }) {
 	const [nodes, setNodes] = useState<
 		Array<{
@@ -194,7 +19,7 @@ export function ConstellationNetwork({ className = '' }: { className?: string })
 		}>
 	>([]);
 
-	// Cache optimizado para conexiones limitadas
+	// Links are picked once so the network stays stable while nodes drift.
 	const [connectionsCache, setConnectionsCache] = useState<
 		Array<{
 			i: number;
@@ -206,22 +31,16 @@ export function ConstellationNetwork({ className = '' }: { className?: string })
 	>([]);
 
 	useEffect(() => {
-		// Calcular parámetros basados en el tamaño de pantalla
 		const screenWidth = window.innerWidth;
 		const screenHeight = window.innerHeight;
 		const screenArea = screenWidth * screenHeight;
 
-		// Número de nodos adaptativo
-		const nodeCount = Math.min(
-			Math.max(15, Math.floor(screenArea / 50000)), // Entre 15 y 30 nodos
-			30,
-		);
+		// One node per 50,000 px² of screen, clamped to 15–30.
+		const nodeCount = Math.min(Math.max(15, Math.floor(screenArea / 50000)), 30);
 
-		// Distancia máxima adaptativa (más pequeña en móvil)
-		const maxDistance = screenWidth < 768 ? 150 : 250; // 150px en móvil, 250px en desktop
-
-		// Máximo de conexiones por nodo adaptativo
-		const maxConnectionsPerNode = screenWidth < 768 ? 3 : 4; // 3 en móvil, 4 en desktop
+		// Shorter and fewer links on mobile to keep the network sparse.
+		const maxDistance = screenWidth < 768 ? 150 : 250;
+		const maxConnectionsPerNode = screenWidth < 768 ? 3 : 4;
 
 		const newNodes = Array.from({ length: nodeCount }, (_, i) => {
 			const baseX = Math.random() * screenWidth;
@@ -234,18 +53,16 @@ export function ConstellationNetwork({ className = '' }: { className?: string })
 				id: i,
 				baseX,
 				baseY,
-				// Posición inicial basada en la animación
 				x: baseX + Math.sin(phase) * radiusX,
 				y: baseY + Math.cos(phase * 0.7) * radiusY,
-				radiusX: 15 + Math.random() * 25, // Radio de movimiento más pequeño
-				radiusY: 15 + Math.random() * 25, // Radio de movimiento más pequeño
+				radiusX: 15 + Math.random() * 25,
+				radiusY: 15 + Math.random() * 25,
 				speed: 0.00008 + Math.random() * 0.0005,
-				phase, // Fase inicial aleatoria
+				phase,
 			};
 		});
 		setNodes(newNodes);
 
-		// Sistema optimizado: conexiones adaptativas
 		const connections: Array<{
 			i: number;
 			j: number;
@@ -255,7 +72,6 @@ export function ConstellationNetwork({ className = '' }: { className?: string })
 		}> = [];
 
 		for (let i = 0; i < newNodes.length; i++) {
-			// Crear lista de nodos candidatos (excluyendo el nodo actual)
 			const candidates = [];
 			for (let j = 0; j < newNodes.length; j++) {
 				if (i !== j) {
@@ -266,19 +82,15 @@ export function ConstellationNetwork({ className = '' }: { className?: string })
 				}
 			}
 
-			// Ordenar por distancia (más cercanos primero)
 			candidates.sort((a, b) => a.distance - b.distance);
-
-			// Seleccionar máximo de conexiones más cercanas
 			const selectedConnections = candidates.slice(0, maxConnectionsPerNode);
 
 			selectedConnections.forEach(({ j, distance }) => {
+				// i < j so each pair is considered once.
 				if (i < j) {
-					// Evitar duplicados
-					// Solo conectar si están suficientemente cerca (distancia adaptativa)
-					const shouldConnect = distance < maxDistance && Math.random() < 0.8; // 80% de probabilidad si están cerca
-					const opacity1 = 0.1 + Math.random() * 0.2; // Opacidad más sutil para glow
-					const opacity2 = 0.2 + Math.random() * 0.3; // Opacidad más sutil para línea principal
+					const shouldConnect = distance < maxDistance && Math.random() < 0.8;
+					const opacity1 = 0.1 + Math.random() * 0.2;
+					const opacity2 = 0.2 + Math.random() * 0.3;
 					connections.push({ i, j, shouldConnect, opacity1, opacity2 });
 				}
 			});
@@ -287,22 +99,12 @@ export function ConstellationNetwork({ className = '' }: { className?: string })
 		setConnectionsCache(connections);
 	}, []);
 
-	// Recalcular cuando cambie el tamaño de pantalla
+	// Nodes and links are only built on mount, so reload if the resize changes the node count.
 	useEffect(() => {
 		const handleResize = () => {
-			// Recalcular parámetros cuando cambie el tamaño de pantalla
-			const screenWidth = window.innerWidth;
-			const screenHeight = window.innerHeight;
-			const screenArea = screenWidth * screenHeight;
-
+			const screenArea = window.innerWidth * window.innerHeight;
 			const nodeCount = Math.min(Math.max(15, Math.floor(screenArea / 50000)), 30);
-
-			const maxDistance = screenWidth < 768 ? 150 : 250;
-			const _maxConnectionsPerNode = screenWidth < 768 ? 3 : 4;
-
-			// Solo recalcular si los parámetros han cambiado significativamente
-			if (nodeCount !== nodes.length || maxDistance !== (screenWidth < 768 ? 150 : 250)) {
-				// Forzar recálculo completo
+			if (nodeCount !== nodes.length) {
 				window.location.reload();
 			}
 		};
@@ -311,7 +113,6 @@ export function ConstellationNetwork({ className = '' }: { className?: string })
 		return () => window.removeEventListener('resize', handleResize);
 	}, [nodes.length]);
 
-	// Animación continua de movimiento muy lento usando requestAnimationFrame
 	useEffect(() => {
 		let animationFrame: number;
 
@@ -320,7 +121,7 @@ export function ConstellationNetwork({ className = '' }: { className?: string })
 
 			setNodes((prevNodes) =>
 				prevNodes.map((node) => {
-					// Movimiento extremadamente lento con múltiples ondas superpuestas
+					// Overlapping sine waves give a slow, non-repeating drift.
 					const time = currentTime * node.speed;
 					const slowWave1 = Math.sin(time + node.phase) * 0.6;
 					const slowWave2 = Math.sin(time * 0.7 + node.phase * 1.3) * 0.4;
@@ -338,7 +139,6 @@ export function ConstellationNetwork({ className = '' }: { className?: string })
 			animationFrame = requestAnimationFrame(animateNodes);
 		};
 
-		// Inicia la animación solo si hay nodos
 		if (nodes.length > 0) {
 			animationFrame = requestAnimationFrame(animateNodes);
 		}
@@ -348,7 +148,7 @@ export function ConstellationNetwork({ className = '' }: { className?: string })
 				cancelAnimationFrame(animationFrame);
 			}
 		};
-	}, [nodes.length]); // Se re-ejecuta cuando se cargan los nodos
+	}, [nodes.length]);
 
 	const trail = useTrail(nodes.length, {
 		from: { opacity: 0, scale: 0 },
@@ -362,44 +162,41 @@ export function ConstellationNetwork({ className = '' }: { className?: string })
 			style={{ touchAction: 'none' }}
 		>
 			<svg className="w-full h-full" style={{ touchAction: 'none' }}>
-				{/* Draw connections - sistema optimizado con máximo 4 conexiones por nodo */}
 				{connectionsCache.map(({ i, j, shouldConnect, opacity1, opacity2 }) => {
 					const node = nodes[i];
 					const otherNode = nodes[j];
 
 					if (!node || !otherNode) return null;
 
-					// Usar la decisión pre-calculada - conexiones estables
 					if (shouldConnect) {
 						return (
 							<g key={`${i}-${j}`}>
-								{/* Línea con efecto de brillo */}
+								{/* Wide faint line as glow under the main line. */}
 								<motion.line
 									x1={node.x}
 									y1={node.y}
 									x2={otherNode.x}
 									y2={otherNode.y}
-									stroke="rgba(99, 102, 241, 0.15)" // Efecto de glow más sutil
+									stroke="rgba(99, 102, 241, 0.15)"
 									strokeWidth="2"
 									initial={{ pathLength: 0, opacity: 0 }}
 									animate={{
 										pathLength: 1,
-										opacity: opacity1 * 0.6, // Reducir opacidad del glow
+										opacity: opacity1 * 0.6,
 									}}
 									transition={{ duration: 1.5, delay: i * 0.02 }}
 								/>
-								{/* Línea principal más sutil */}
 								<motion.line
 									x1={node.x}
 									y1={node.y}
 									x2={otherNode.x}
 									y2={otherNode.y}
-									stroke="rgba(99, 102, 241, 0.4)" // Líneas más sutiles
+									stroke="rgba(99, 102, 241, 0.4)"
 									strokeWidth="1.2"
 									initial={{ pathLength: 0, opacity: 0 }}
 									animate={{
 										pathLength: 1,
-										opacity: opacity2 * 0.7, // Reducir opacidad de las líneas
+										opacity: opacity2 * 0.7,
 									}}
 									transition={{ duration: 1.5, delay: i * 0.02 }}
 								/>
@@ -409,10 +206,8 @@ export function ConstellationNetwork({ className = '' }: { className?: string })
 					return null;
 				})}
 
-				{/* Draw nodes */}
 				{trail.map((style, i) => (
 					<g key={nodes[i]?.id}>
-						{/* Glow effect más sutil */}
 						<animated.circle
 							cx={nodes[i]?.x}
 							cy={nodes[i]?.y}
@@ -420,7 +215,6 @@ export function ConstellationNetwork({ className = '' }: { className?: string })
 							fill="rgba(99, 102, 241, 0.1)"
 							style={style}
 						/>
-						{/* Main node más sutil */}
 						<animated.circle
 							cx={nodes[i]?.x}
 							cy={nodes[i]?.y}
@@ -428,7 +222,6 @@ export function ConstellationNetwork({ className = '' }: { className?: string })
 							fill="rgba(99, 102, 241, 0.5)"
 							style={style}
 						/>
-						{/* Inner bright core más sutil */}
 						<animated.circle
 							cx={nodes[i]?.x}
 							cy={nodes[i]?.y}
@@ -443,10 +236,6 @@ export function ConstellationNetwork({ className = '' }: { className?: string })
 	);
 }
 
-/**
- * Liquid Blob
- * Creates animated liquid-like blob shapes
- */
 export function LiquidBlob({
 	size = 200,
 	color = 'rgba(59, 130, 246, 0.1)',

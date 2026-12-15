@@ -300,7 +300,7 @@ const ContactSection: React.FC = () => {
 									>
 										<p className="text-lg font-semibold">{status.message}</p>
 										{status.type === 'error' && contactEmail && (
-											// Alternativa directa: el mensaje no se pierde aunque falle EmailJS.
+											// mailto fallback so the message isn't lost when EmailJS fails.
 											<a
 												className="mt-2 block underline"
 												href={`mailto:${contactEmail}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(`${formData.name}\n${formData.email}\n\n${formData.message}`)}`}

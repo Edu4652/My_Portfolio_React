@@ -12,15 +12,11 @@ interface Particle {
 	opacity: number;
 }
 
-/**
- * Animated background component with floating particles
- * Creates a dynamic particle system with smooth animations
- */
 export function AnimatedBackground() {
 	const [particles, setParticles] = useState<Particle[]>([]);
 	const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
-	// Generate particles on mount
+	// Generated on mount because positions depend on the window size.
 	useEffect(() => {
 		const newParticles: Particle[] = Array.from({ length: 50 }, (_, i) => ({
 			id: i,
@@ -33,7 +29,6 @@ export function AnimatedBackground() {
 		setParticles(newParticles);
 	}, []);
 
-	// Mouse tracking for interactive effects
 	useEffect(() => {
 		const handleMouseMove = (e: MouseEvent) => {
 			setMousePosition({ x: e.clientX, y: e.clientY });
@@ -43,7 +38,6 @@ export function AnimatedBackground() {
 		return () => window.removeEventListener('mousemove', handleMouseMove);
 	}, []);
 
-	// Animate particles with spring physics
 	const trail = useTrail(particles.length, {
 		from: { opacity: 0, scale: 0 },
 		to: { opacity: 1, scale: 1 },
@@ -76,10 +70,6 @@ export function AnimatedBackground() {
 	);
 }
 
-/**
- * Floating geometric shapes component
- * Creates abstract geometric animations
- */
 export function FloatingShapes() {
 	const shapes = useSpring({
 		from: { rotate: 0, scale: 0.8 },
@@ -119,40 +109,5 @@ export function FloatingShapes() {
 				}}
 			/>
 		</div>
-	);
-}
-
-/**
- * Gradient mesh background
- * Creates a dynamic gradient mesh effect
- */
-export function GradientMesh() {
-	const meshAnimation = useSpring({
-		from: {
-			backgroundPosition: '0% 0%',
-			opacity: 0.1,
-		},
-		to: {
-			backgroundPosition: '100% 100%',
-			opacity: 0.2,
-		},
-		loop: { reverse: true },
-		config: { duration: 8000 },
-	});
-
-	return (
-		<animated.div
-			className="fixed inset-0 pointer-events-none"
-			style={{
-				background: `
-          radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
-          radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.1) 0%, transparent 50%),
-          radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.1) 0%, transparent 50%)
-        `,
-				backgroundSize: '400px 400px, 600px 600px, 300px 300px',
-				backgroundPosition: meshAnimation.backgroundPosition,
-				opacity: meshAnimation.opacity,
-			}}
-		/>
 	);
 }

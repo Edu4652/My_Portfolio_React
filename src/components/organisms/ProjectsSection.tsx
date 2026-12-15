@@ -43,13 +43,12 @@ const ProjectsSection: React.FC = () => {
 	const featuredProjects = useMemo(() => projects.filter((project) => project.featured), []);
 	const locale = useLocale();
 
-	// Etiquetas que caben en cada card: tras pintar, al cambiar de idioma (cambia el largo
-	// del texto) y al cambiar el tamaño de la ventana.
+	// Re-fit tags after paint, on locale change (text length changes) and on resize.
 	useEffect(() => {
 		const frame = requestAnimationFrame(fitTags);
 		const onResize = () => requestAnimationFrame(fitTags);
 		addEventListener('resize', onResize);
-		// Las fuentes web cambian el ancho del texto: se recalcula cuando terminan de cargar.
+		// Web fonts change text width, so re-fit once they finish loading.
 		let alive = true;
 		document.fonts?.ready.then(() => alive && requestAnimationFrame(fitTags));
 		addEventListener('load', onResize, { once: true });

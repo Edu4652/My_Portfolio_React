@@ -1,9 +1,6 @@
 #!/usr/bin/env node
 
-/**
- * Setup script for environment configuration
- * Helps configure the development environment
- */
+// Interactive helper that writes .env.local with the dev server port.
 
 const fs = require("fs");
 const path = require("path");
@@ -18,7 +15,6 @@ const envPath = path.join(__dirname, "..", ".env.local");
 
 console.log("🔧 Portfolio Environment Setup\n");
 
-// Function to ask questions
 function askQuestion(question) {
   return new Promise((resolve) => {
     rl.question(question, (answer) => {
@@ -27,7 +23,6 @@ function askQuestion(question) {
   });
 }
 
-// Function to create .env.local file
 function createEnvFile(port, nodeEnv = "development") {
   const envContent = `# Environment variables for local development
 # This file is automatically loaded by Next.js
@@ -61,7 +56,6 @@ NODE_ENV=${nodeEnv}
 
 async function setup() {
   try {
-    // Check if .env.local already exists
     if (fs.existsSync(envPath)) {
       const overwrite = await askQuestion(
         "📁 .env.local already exists. Overwrite? (y/N): "
@@ -76,11 +70,9 @@ async function setup() {
       }
     }
 
-    // Ask for port
     const port = await askQuestion("🚀 Enter port number (default: 3000): ");
     const finalPort = port.trim() || "3000";
 
-    // Validate port
     const portNumber = parseInt(finalPort);
     if (isNaN(portNumber) || portNumber < 1 || portNumber > 65535) {
       console.log("❌ Invalid port number. Using default port 3000.");

@@ -3,15 +3,10 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
-// Única configuración (antes había también un next.config.js, que era el que se usaba:
-// sus opciones están aquí). Next 16 ya no admite la opción `eslint`.
 const nextConfig: NextConfig = {
 	reactStrictMode: true,
 	poweredByHeader: false,
 
-	// Uncomment for static export (Cloudflare Pages, etc.)
-	// output: 'export',
-	// trailingSlash: true,
 	images: {
 		unoptimized: true,
 		remotePatterns: [
@@ -22,7 +17,6 @@ const nextConfig: NextConfig = {
 	},
 
 	compiler: {
-		// Remove console logs in production (except errors)
 		removeConsole: process.env.NODE_ENV === 'production' && { exclude: ['error'] },
 	},
 
@@ -30,7 +24,6 @@ const nextConfig: NextConfig = {
 		optimizePackageImports: ['framer-motion', 'lucide-react'],
 	},
 
-	// Security headers
 	async headers() {
 		return [
 			{
@@ -44,7 +37,6 @@ const nextConfig: NextConfig = {
 		];
 	},
 
-	// Redirects for SEO
 	async redirects() {
 		return [{ source: '/home', destination: '/#home', permanent: true }];
 	},

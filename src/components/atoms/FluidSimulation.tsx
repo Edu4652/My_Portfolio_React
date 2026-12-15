@@ -1,9 +1,9 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 
-/** Sin entrada en este tiempo la tinta ya es invisible: el bucle se detiene (GPU a 0 %). */
+/** After this long without input the ink is invisible, so the loop stops (0 % GPU). */
 const IDLE_MS = 2000;
-/** Dedo quieto: empuje aleatorio por fotograma y fracción del color de un trazo. */
+/** Held finger: random push per frame and the fraction of a stroke's color it emits. */
 const HOLD_FORCE = 45;
 const HOLD_COLOR = 0.25;
 
@@ -24,11 +24,10 @@ function FluidSimulation({
 	TRANSPARENT = true,
 }) {
 	const canvasRef = useRef(null);
-	// Al recuperar un contexto WebGL perdido (móvil al volver de otra app) se reinicia todo.
+	// Bumped to rebuild everything after a lost WebGL context is restored (mobile app switch).
 	const [epoch, setEpoch] = useState(0);
-	// Arranque diferido (como la versión Rust): nada de WebGL hasta el primer movimiento o
-	// toque, así la carga de la página no paga la compilación de shaders. El primer toque
-	// se guarda para que también salpique.
+	// No WebGL until the first move or touch, so page load doesn't pay for shader compilation.
+	// The first touch is stored so it splats too.
 	const [active, setActive] = useState(false);
 	const firstTouch = useRef<{ x: number; y: number; lifted: boolean } | null>(null);
 
@@ -48,7 +47,7 @@ function FluidSimulation({
 			},
 			opts,
 		);
-		// Si el dedo se levanta antes de que arranque la tinta, no debe quedar «apoyado».
+		// If the finger lifts before the ink starts, it must not stay "held".
 		addEventListener(
 			'touchend',
 			() => {
@@ -62,14 +61,13 @@ function FluidSimulation({
 	useEffect(() => {
 		const canvas = canvasRef.current;
 		if (!canvas || !active) return;
-		// Todos los listeners de esta ejecución se quitan juntos al limpiar el efecto.
+		// One controller removes every listener from this run on cleanup.
 		const ac = new AbortController();
 		const signal = ac.signal;
 		let disposed = false;
-		// Pantallas táctiles: menos resolución de tinta y DPR 1 (como la versión Rust).
+		// Touch screens get lower dye resolution and DPR 1.
 		const touchScreen = matchMedia('(pointer: coarse)').matches;
 
-		// Define interface for pointer object
 		interface Pointer {
 			id: number;
 			texcoordX: number;
@@ -84,7 +82,6 @@ function FluidSimulation({
 			color: number[];
 		}
 
-		// Constructor function for pointer objects
 		function PointerPrototype(this: Pointer) {
 			this.id = -1;
 			this.texcoordX = 0;
@@ -328,7 +325,6 @@ function FluidSimulation({
 			return keywordsString + source;
 		}
 
-		// Shaders
 		const baseVertexShader = compileShader(
 			gl.VERTEX_SHADER,
 			`
@@ -601,7 +597,6 @@ function FluidSimulation({
     `,
 		);
 
-		// Blit setup and programs
 		const blit = (() => {
 			gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
 			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, -1, 1, 1, 1, 1, -1]), gl.STATIC_DRAW);
@@ -856,7 +851,7 @@ function FluidSimulation({
 
 		let lastInput = performance.now();
 		let running = true;
-		/** Despierta el bucle si estaba en reposo. */
+		/** Restarts the loop if it went idle. */
 		function wake() {
 			lastInput = performance.now();
 			if (!running && !disposed) {
@@ -869,7 +864,7 @@ function FluidSimulation({
 		function updateFrame() {
 			if (disposed) return;
 			if (performance.now() - lastInput > IDLE_MS && !pointers[0].held) {
-				// Reposo: la tinta ya no se ve; se limpia el lienzo y se para el bucle.
+				// Idle: the ink is no longer visible, so clear the canvas and stop the loop.
 				running = false;
 				gl?.bindFramebuffer(gl.FRAMEBUFFER, null);
 				gl?.clearColor(0, 0, 0, 0);
@@ -923,7 +918,7 @@ function FluidSimulation({
 					p.moved = false;
 					splatPointer(p);
 				} else if (p.held) {
-					// Dedo quieto: brota tinta en un remolino suave.
+					// Held finger: ink wells up in a gentle swirl.
 					const angle = Math.random() * Math.PI * 2;
 					const c = p.color;
 					splat(p.texcoordX, p.texcoordY, Math.cos(angle) * HOLD_FORCE, Math.sin(angle) * HOLD_FORCE, {
@@ -1098,7 +1093,7 @@ function FluidSimulation({
 
 		function generateColor(): { r: number; g: number; b: number } {
 			const c = HSVtoRGB(Math.random(), 1.0, 1.0);
-			// 0.2 (antes 0.15): un poco más visible, igual que la versión Rust.
+			// 0.2 matches the Rust version's ink intensity.
 			c.r *= 0.2;
 			c.g *= 0.2;
 			c.b *= 0.2;
@@ -1169,7 +1164,7 @@ function FluidSimulation({
 		}
 
 		function scaleByPixelRatio(input: number): number {
-			// Más de 2× no se nota y multiplica los píxeles a simular.
+			// Above 2x is not noticeable and multiplies the pixels to simulate.
 			const pixelRatio = touchScreen ? 1 : Math.min(window.devicePixelRatio || 1, 2);
 			return Math.floor(input * pixelRatio);
 		}
@@ -1184,8 +1179,8 @@ function FluidSimulation({
 			return hash;
 		}
 
-		// Ratón/lápiz por pointer events; el dedo va por touch events (el navegador cancela
-		// los pointer events al empezar el scroll y así la estela sigue al dedo).
+		// Mouse/pen use pointer events; fingers use touch events because the browser cancels
+		// pointer events once scrolling starts, and the trail must keep following the finger.
 		const mouse = (e: PointerEvent) => e.pointerType !== 'touch';
 		window.addEventListener(
 			'pointerdown',
@@ -1209,9 +1204,9 @@ function FluidSimulation({
 			{ signal, passive: true },
 		);
 
-		// Dedo apoyado: x y punto del documento (y + scroll). Durante el scroll el dedo
-		// arrastra el contenido, así que su punto del documento no cambia: la posición se
-		// deduce del scroll (touchmove llega con retraso y coordenadas antiguas).
+		// Held finger: x and document point (y + scroll). While scrolling, the finger drags the
+		// content so its document point stays put; derive the position from scroll because
+		// touchmove arrives late with stale coordinates.
 		let anchor: { x: number; pageY: number; at: number } | null = null;
 		const moveTo = (x: number, y: number) => {
 			const pointer = pointers[0];
@@ -1225,7 +1220,7 @@ function FluidSimulation({
 				if (disposed || !t) return;
 				anchor = { x: t.clientX, pageY: t.clientY + scrollY, at: scrollY };
 				const pointer = pointers[0];
-				// Tocar salpica como un clic; mantener el dedo deja brotar tinta.
+				// A tap splats like a click; holding keeps ink flowing.
 				updatePointerDownData(pointer, t.identifier, scaleByPixelRatio(t.clientX), scaleByPixelRatio(t.clientY));
 				clickSplat(pointer);
 				pointer.held = true;
@@ -1252,7 +1247,7 @@ function FluidSimulation({
 			},
 			{ signal, passive: true },
 		);
-		// Se suelta solo cuando no queda ningún dedo; la inercia posterior ya no pinta.
+		// Release only when no finger is left, so momentum scrolling doesn't paint.
 		const lift = (e: TouchEvent) => {
 			if (e.touches.length === 0) {
 				anchor = null;
@@ -1261,9 +1256,9 @@ function FluidSimulation({
 		};
 		window.addEventListener('touchend', lift, { signal });
 		window.addEventListener('touchcancel', lift, { signal });
-		// Arrastrar un enlace o imagen corta los eventos de movimiento: se anula.
+		// Dragging a link or image stops move events, so block it.
 		window.addEventListener('dragstart', (e) => e.preventDefault(), { signal });
-		// Contexto WebGL perdido (móvil al cambiar de app): se reinicia al recuperarlo.
+		// Lost WebGL context (mobile app switch): rebuild once it is restored.
 		(canvas as HTMLCanvasElement).addEventListener(
 			'webglcontextlost',
 			(e) => {
@@ -1277,7 +1272,7 @@ function FluidSimulation({
 		});
 
 		updateFrame();
-		// El toque que despertó la tinta también salpica (con el dedo aún apoyado).
+		// The touch that started the ink splats too (and stays held if the finger is down).
 		const first = firstTouch.current;
 		firstTouch.current = null;
 		if (first) {

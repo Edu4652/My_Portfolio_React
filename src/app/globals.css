@@ -2,14 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom CSS variables for consistent theming */
 :root {
 	--gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 	--gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
 	--gradient-accent: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
 }
 
-/* Base styles and resets */
 * {
 	box-sizing: border-box;
 	padding: 0;
@@ -23,7 +21,6 @@
 	user-select: none;
 }
 
-/* Remove focus outline from buttons */
 button,
 a,
 [role="button"] {
@@ -64,7 +61,7 @@ a::after,
 	box-shadow: none !important;
 }
 
-/* Keep focus outline for inputs and form elements */
+/* Form fields stay selectable (text selection is off elsewhere) and keep a focus ring. */
 input,
 textarea,
 select {
@@ -126,7 +123,7 @@ body {
 	user-select: none;
 }
 
-/* Text shadow for better readability with fluid effects */
+/* Text shadows keep text readable over the fluid ink background. */
 h1,
 h2,
 h3,
@@ -144,7 +141,7 @@ div {
 	text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5), 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
-/* Enhanced visibility for gray text with fluid background */
+/* Gray text is brightened for contrast over the ink background. */
 .text-gray-300 {
 	color: #e5e7eb !important;
 	text-shadow: 
@@ -172,10 +169,10 @@ div {
 	filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.3));
 }
 
-/* Hero section - responsive and optimized approach */
+/* Hero: min-height grows on short screens. `height` and vertical padding here are
+   overridden by the hero rule at the end of this file. */
 .hero-section-adaptive,
 #home {
-	/* Default: fixed height for desktop screens */
 	height: 100vh;
 	min-height: max(700px, 100vh);
 	display: flex;
@@ -184,7 +181,6 @@ div {
 	align-items: center;
 }
 
-/* Tablets and small laptops */
 @media (max-width: 1024px) {
 	.hero-section-adaptive,
 	#home {
@@ -194,7 +190,6 @@ div {
 	}
 }
 
-/* Mobile phones - portrait */
 @media (max-width: 768px) {
 	.hero-section-adaptive,
 	#home {
@@ -205,7 +200,6 @@ div {
 	}
 }
 
-/* Small mobile phones */
 @media (max-width: 480px) {
 	.hero-section-adaptive,
 	#home {
@@ -215,7 +209,6 @@ div {
 	}
 }
 
-/* Extra small height screens */
 @media (max-height: 700px) {
 	.hero-section-adaptive,
 	#home {
@@ -225,7 +218,6 @@ div {
 	}
 }
 
-/* Extra small height screens */
 @media (max-height: 600px) {
 	.hero-section-adaptive,
 	#home {
@@ -235,7 +227,6 @@ div {
 	}
 }
 
-/* Extra small height screens */
 @media (max-height: 500px) {
 	.hero-section-adaptive,
 	#home {
@@ -245,7 +236,6 @@ div {
 	}
 }
 
-/* Very small height screens (landscape mobile) */
 @media (max-height: 700px) and (max-width: 768px) {
 	.hero-section-adaptive,
 	#home {
@@ -255,7 +245,6 @@ div {
 	}
 }
 
-/* Custom scrollbar styling */
 ::-webkit-scrollbar {
 	width: 8px;
 }
@@ -273,7 +262,6 @@ div {
 	background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
 }
 
-/* Selection styling */
 ::selection {
 	background: rgba(102, 126, 234, 0.3);
 	color: #ffffff;
@@ -284,16 +272,14 @@ div {
 	color: #ffffff;
 }
 
-/* Focus styles for accessibility */
 *:focus {
 	outline: 2px solid rgba(102, 126, 234, 0.5);
 	outline-offset: 2px;
 }
 
-/* Esquinas concéntricas con umbral mínimo (adaptativas).
-   `.nest` declara radio (--nest-r) y padding (--nest-p) del contenedor; `.nest-pad`
-   aplica ese padding. Todo `.nested` dentro usa max(--radius-floor, r − p): si el
-   padding cambia por breakpoint, el radio interior se recalcula solo. */
+/* Concentric corners with a minimum radius. `.nest` sets the container radius (--nest-r)
+   and padding (--nest-p); `.nest-pad` applies that padding. Any `.nested` inside uses
+   max(--radius-floor, r − p), so the inner radius follows padding changes per breakpoint. */
 @layer components {
 	:root {
 		--radius-floor: 0.375rem;
@@ -316,30 +302,7 @@ div {
 	}
 }
 
-/* Custom utility classes */
-@layer utilities {
-	.text-gradient {
-		@apply text-blue-400;
-	}
-
-	.text-gradient-secondary {
-		@apply text-purple-400;
-	}
-
-	.text-gradient-accent {
-		@apply text-cyan-400;
-	}
-
-	.glass-effect {
-		@apply bg-white/20 backdrop-blur-md border border-white/30;
-	}
-
-	.glass-effect-strong {
-		@apply bg-white/30 backdrop-blur-lg border border-white/40;
-	}
-}
-
-/* Enhanced opacity for components over fluid background */
+/* Stronger white overlays than Tailwind's defaults, so surfaces stay visible over the ink. */
 @layer components {
 	.bg-white\/5 {
 		background-color: rgba(255, 255, 255, 0.12) !important;
@@ -380,47 +343,27 @@ div {
 	.hover\:bg-white\/30:hover {
 		background-color: rgba(255, 255, 255, 0.45) !important;
 	}
-
-	.animate-float {
-		animation: float 6s ease-in-out infinite;
-	}
-
-	.animate-float-delayed {
-		animation: float 6s ease-in-out infinite 2s;
-	}
-
-	.animate-pulse-slow {
-		animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-	}
 }
 
-/* Footer glass effect */
 footer.group:hover {
 	backdrop-filter: blur(8px);
 }
 
-/* Difuminar elementos de fondo cuando se hace hover en el footer */
+/* Blur background layers while the footer is hovered. */
 footer.group:hover ~ .footer-blur-target,
-footer.group:hover ~ * .footer-blur-target {
+footer.group:hover ~ * .footer-blur-target,
+footer.group:hover ~ * .constellation-blur-target {
 	filter: blur(4px);
 	transition: filter 0.5s ease;
 }
 
-/* Difuminar constelaciones y efectos de fondo */
-footer.group:hover ~ * .constellation-blur-target,
-footer.group:hover ~ * .footer-blur-target {
-	filter: blur(4px);
-	transition: filter 0.5s ease;
-}
-
-/* Mobile optimizations */
 @media (max-width: 768px) {
 	.container {
 		padding-left: 1rem;
 		padding-right: 1rem;
 	}
 
-	/* Prevent zoom on main container */
+	/* Keep wide decorative layers from causing horizontal scroll. */
 	main {
 		width: 100%;
 		max-width: 100vw;
@@ -428,33 +371,29 @@ footer.group:hover ~ * .footer-blur-target {
 		position: relative;
 	}
 
-	/* Prevent zoom on input focus */
+	/* iOS Safari zooms into inputs with a font size below 16px. */
 	input,
 	textarea,
 	select {
 		font-size: 16px;
 	}
 
-	/* Optimize touch targets */
+	/* 44px minimum touch target. */
 	button,
 	a {
 		min-height: 44px;
 		min-width: 44px;
 	}
 
-	/* Prevent zoom completely */
+	/* No automatic text inflation and no double-tap zoom. */
 	* {
 		-webkit-text-size-adjust: 100%;
 		-ms-text-size-adjust: 100%;
 		text-size-adjust: 100%;
-	}
-
-	/* Prevent double-tap zoom */
-	* {
 		touch-action: manipulation;
 	}
 
-	/* Prevent pinch zoom */
+	/* No pinch zoom. */
 	html,
 	body {
 		touch-action: pan-x pan-y;
@@ -467,63 +406,6 @@ footer.group:hover ~ * .footer-blur-target {
 	}
 }
 
-/* Keyframe animations */
-@keyframes float {
-	0%,
-	100% {
-		transform: translateY(0px);
-	}
-	50% {
-		transform: translateY(-20px);
-	}
-}
-
-@keyframes gradient-shift {
-	0%,
-	100% {
-		background-position: 0% 50%;
-	}
-	50% {
-		background-position: 100% 50%;
-	}
-}
-
-@keyframes shimmer {
-	0% {
-		background-position: -200% 0;
-	}
-	100% {
-		background-position: 200% 0;
-	}
-}
-
-/* Gradient text animation */
-.animate-gradient {
-	background-size: 200% 200%;
-	animation: gradient-shift 3s ease infinite;
-}
-
-/* Shimmer effect for loading states */
-.shimmer {
-	background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-	background-size: 200% 100%;
-	animation: shimmer 2s infinite;
-}
-
-/* Custom component styles */
-.portfolio-card {
-	@apply bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6 transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:shadow-lg;
-}
-
-.portfolio-button {
-	@apply inline-flex items-center justify-center px-6 py-3 rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
-}
-
-.portfolio-input {
-	@apply w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all;
-}
-
-/* Responsive typography */
 @media (max-width: 640px) {
 	html {
 		font-size: 14px;
@@ -542,7 +424,6 @@ footer.group:hover ~ * .footer-blur-target {
 	}
 }
 
-/* Print styles */
 @media print {
 	* {
 		background: transparent;
@@ -559,26 +440,20 @@ footer.group:hover ~ * .footer-blur-target {
 	a[href]:after {
 		content: " (" attr(href) ")";
 	}
-
-	.no-print {
-		display: none;
-	}
 }
 
-/* ═══ Igual que la versión Rust (style.css) ═══════════════════════════════════ */
-/* ── Cristal simple (estilo iOS, pensado para rendimiento) ─────────────────────
-   Solo las cards (`.glass`); botones, chips y menús conservan su estilo original.
-   Todo estático, se pinta una vez: fondo translúcido (el de cada card), bisel (luz
-   arriba, grosor abajo), canto especular fijo con la luz arriba a la izquierda, leve
-   dispersión de color abajo y sombra corta. Sin `backdrop-filter` (lo caro del
-   glassmorphism: se recalcula cada fotograma que cambia lo de detrás, y aquí detrás hay
-   tinta y partículas animadas) y sin refracción SVG: cada uno costaba entre un 15 % y
-   un 50 % de fps en escritorio. Con ratón, la luz sigue al puntero (más abajo). */
+/* iOS-style glass for cards (`.glass`), kept in sync with the Rust version's style.css.
+   Everything is static and painted once: translucent card background, bevel (light on
+   top, thickness at the bottom), fixed specular edge lit from the top left, slight color
+   dispersion at the bottom and a short shadow. No `backdrop-filter` (it re-renders every
+   frame the content behind changes, and here that is animated ink and particles) and no
+   SVG refraction: each cost 15–50 % fps on desktop. With a mouse, the light follows the
+   pointer (see below). */
 .glass {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  /* Bisel estático (se ve sin luz: móvil, ratón quieto): franja lechosa difuminada en
-     todo el contorno, más luz en el canto superior y grosor en el inferior. */
+  /* Static bevel, visible without the moving light (touch, idle mouse): a soft milky band
+     around the edge, brighter at the top and thicker at the bottom. */
   box-shadow:
     inset 0 1px 0 0 rgb(255 255 255 / 0.36),
     inset 0 -2px 0 -1px rgb(0 0 0 / 0.3),
@@ -587,8 +462,8 @@ footer.group:hover ~ * .footer-blur-target {
     inset 0 -0.45rem 0.7rem -0.35rem rgb(0 0 0 / 0.2),
     0 0.5rem 1rem -0.5rem rgb(0 0 0 / 0.4);
 }
-/* Escritorio: la luz del ratón sustituye al canto y reflejo fijos, así que lejos del
-   ratón el bisel estático se marca un pelín más para que se note el cristal. */
+/* Desktop: the mouse light replaces the fixed edge and sheen, so the static bevel is a bit
+   stronger to keep the glass visible away from the pointer. */
 html.mouse-light .glass {
   box-shadow:
     inset 0 1px 0 0 rgb(255 255 255 / 0.38),
@@ -599,9 +474,8 @@ html.mouse-light .glass {
     0 0.5rem 1rem -0.5rem rgb(0 0 0 / 0.4);
 }
 .glass:not(.absolute, .fixed, .sticky) { position: relative; }
-/* Reflejo interior fijo: la luz entra arriba a la izquierda y deja un eco tenue abajo a
-   la derecha. Un degradado estático en su propia capa: se pinta una vez (coste de un
-   fondo normal) y no pisa los fondos en degradado de las cards (la verde). */
+/* Fixed inner sheen: light enters top left with a faint echo bottom right. It lives on its
+   own layer so it paints once and doesn't override cards with gradient backgrounds. */
 .glass::before {
   content: "";
   position: absolute;
@@ -629,10 +503,9 @@ html.mouse-light .glass {
   -webkit-mask-composite: xor;
   pointer-events: none;
 }
-/* Con ratón (`html.mouse-light`, motion::light_follow) el canto y el reflejo siguen al
-   puntero: un foco de 40rem de radio ya pintado (5rem escalado ×16: textura mínima en la
-   GPU) que solo se desplaza con `transform`, ~30 veces por segundo como mucho. Sin
-   `backdrop-filter`, moverlo es solo composición. Los fijos de arriba quedan para táctil. */
+/* With a mouse (`html.mouse-light`, set by lib/glass.ts) the edge and sheen follow the
+   pointer: a pre-painted 40rem spotlight (5rem scaled ×16 keeps the GPU texture small) moved
+   only with `transform`, so it is compositing only. The fixed layers above remain for touch. */
 .glass-light, .glass-sheen {
   display: none;
   position: absolute;
@@ -651,12 +524,10 @@ html.mouse-light .glass::after {
       rgb(140 255 210 / 0.5) 60%, rgb(140 170 255 / 0.5) 66%, transparent 78%) bottom / 100% 40% no-repeat,
     rgb(255 255 255 / 0.08);
 }
-/* Canto + bisel curvado en una sola capa enmascarada (cada capa con máscara y contenido
-   en movimiento se recompone cada fotograma: dos costaban ~30 % de fps). Máscara fija:
-   opaca en el primer 1px (canto nítido) y luego se difumina en ~20px (bisel). Luz
-   concentrada y gris fría, no blanca: el bisel varía a lo largo del borde (referencia WWDC25). Con la
-   luz cerca, el borde se vuelve lechoso y se apaga hacia dentro y a lo largo del canto,
-   como la luz sobre el cristal curvado de iOS. */
+/* Edge and curved bevel share one masked layer: every masked layer with moving content is
+   recomposited each frame, and two cost ~30 % fps. The fixed mask is opaque for the first
+   1px (crisp edge) and fades out over ~20px (bevel). The light is a concentrated cool gray,
+   not white, so the bevel varies along the edge like iOS curved glass (per WWDC25). */
 .glass-light {
   -webkit-mask:
     linear-gradient(to bottom, #000 0 1px, rgb(0 0 0 / 0.42) 1.5px, rgb(0 0 0 / 0.26) 5px, rgb(0 0 0 / 0.12) 10px, rgb(0 0 0 / 0.04) 15px, transparent 20px),
@@ -686,9 +557,9 @@ html.mouse-light .glass::after {
 .glass-sheen > i {
   background: radial-gradient(closest-side, rgb(230 238 255 / 0.08), rgb(230 238 255 / 0.03) 30%, transparent 55%);
 }
-/* Bisel WebGL (crate::glass): con WebGL2 y ratón, cada card lleva un <canvas> con su
-   canto, bisel curvado y brillo, dibujado por un único WebGL2 fuera de pantalla. Va
-   dentro de la card, así que se mueve con ella en el scroll. Las capas CSS se apagan. */
+/* WebGL bevel (lib/glass.ts): with WebGL2 and a mouse, each card gets a <canvas> with its
+   edge, bevel and glare from one offscreen WebGL2 context. It sits inside the card so it
+   scrolls with it, and the CSS light layers are turned off. */
 .glass-canvas {
   display: none;
   position: absolute;
@@ -699,10 +570,9 @@ html.mouse-light .glass::after {
 }
 html.glass-gl .glass-canvas { display: block; }
 html.glass-gl :is(.glass-light, .glass-sheen) { display: none; }
-/* Safari (y a veces Chrome con GPU) deja de recortar con la forma redondeada de la card a
-   un hijo animado con transform (el zoom de la foto en hover): asomaba la esquina
-   cuadrada. `isolation` es el remedio clásico y `.glass-top` hace que el propio marco
-   de la foto recorte con las esquinas superiores de la card. */
+/* Safari (and sometimes GPU-accelerated Chrome) stops clipping a transformed child (the
+   photo's hover zoom) to the card's rounded shape, so a square corner showed. `isolation`
+   is the usual fix, and `.glass-top` makes the photo frame clip to the card's top corners. */
 .glass.overflow-hidden { isolation: isolate; }
 .glass > .absolute.inset-0 { border-radius: inherit; corner-shape: inherit; }
 .glass-top {
@@ -711,14 +581,12 @@ html.glass-gl :is(.glass-light, .glass-sheen) { display: none; }
   corner-shape: inherit;
 }
 
-/* ── Esquinas continuas de iOS (squircle / superelipse / "continuous corner") ──
-   La esquina de `UIBezierPath(roundedRect:cornerRadius:)` (iOS 7+) empieza a 1.528 veces
-   el radio nominal y su curva coincide con `superellipse(1.82)` (ajuste por mínimos
-   cuadrados sobre sus puntos de control: error 0.4 % frente a 1.2 % de `squircle` y
-   ~10 % de la esquina redonda). Así que: radio CSS = 1.528 × radio nominal.
-   Solo en las cards (`.glass`) y donde el navegador soporta `corner-shape` (Chromium
-   139+; sin soporte quedan redondeadas). Solo con ratón (escritorio): en móvil recortar el
-   cristal con esta forma costaba ~30 % del scroll. */
+/* iOS continuous corners. The `UIBezierPath(roundedRect:cornerRadius:)` corner (iOS 7+)
+   starts at 1.528× the nominal radius and its curve matches `superellipse(1.82)`
+   (least-squares fit on its control points: 0.4 % error vs 1.2 % for `squircle` and ~10 %
+   for a round corner), hence CSS radius = 1.528 × nominal radius. Cards only, where
+   `corner-shape` is supported (Chromium 139+; others stay round), and only with a mouse:
+   clipping the glass to this shape cost ~30 % of scroll performance on mobile. */
 @supports (corner-shape: superellipse(1.82)) { @media (pointer: fine) {
   .glass, .glass::before, .glass::after {
     corner-shape: superellipse(1.82);
@@ -728,8 +596,8 @@ html.glass-gl :is(.glass-light, .glass-sheen) { display: none; }
   .glass.rounded-xl { border-radius: calc(1.25rem * 1.528); }
 } }
 
-/* Portada: en móviles bajos el saludo quedaba bajo la cabecera fija. Se reserva arriba
-   la altura de la cabecera y la sección crece con su contenido (como en la versión Rust). */
+/* Reserve the fixed header's height above the hero and let it grow with its content;
+   otherwise the greeting hid under the header on short phones. */
 .hero-section-adaptive,
 #home {
 	height: auto;
@@ -737,8 +605,8 @@ html.glass-gl :is(.glass-light, .glass-sheen) { display: none; }
 	padding-bottom: 5rem;
 }
 
-/* Etiquetas de proyecto ocultas por fitTags: `hidden` debe ganar al inline-flex del chip
-   (en Tailwind 3 el preflight no lo fuerza con !important). */
+/* Tags hidden by fitTags: `hidden` must beat the chip's inline-flex, and Tailwind 3's
+   preflight doesn't use !important for it. */
 .tech-tags > [hidden] {
 	display: none !important;
 }

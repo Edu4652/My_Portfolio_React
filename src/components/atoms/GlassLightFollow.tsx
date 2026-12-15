@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { lightFollow } from '@/lib/glass';
 
-/** Activa la luz del cristal que sigue al ratón (ver `@/lib/glass`). No pinta nada. */
+/** Starts the mouse-following glass light from `@/lib/glass`. Renders nothing. */
 export function GlassLightFollow() {
 	useEffect(() => lightFollow(), []);
 	return null;

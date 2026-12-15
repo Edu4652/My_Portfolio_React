@@ -1,13 +1,12 @@
 /**
- * Cristal estilo iOS, igual que en la versión Rust (src/glass y motion::light_follow).
+ * iOS-style glass light; port of the Rust version's src/glass and motion::light_follow.
  *
- * Solo en escritorio con ratón. Un único contexto WebGL2 fuera de pantalla
- * (`OffscreenCanvas`) dibuja el bisel curvado y el brillo de cada card y se lo pasa sin
- * copiar (`transferToImageBitmap`) al `<canvas class="glass-canvas">` de esa card
- * (componente GlassLight): va dentro de la card, así que se desplaza con ella en el
- * scroll. Sin WebGL2/OffscreenCanvas queda la luz CSS (capas desplazadas con transform).
- * Se dibuja como mucho una vez por fotograma, solo en las cards visibles al alcance de
- * la luz, y solo cuando algo cambia (ratón, scroll, cards nuevas y sus animaciones).
+ * Desktop with a mouse only. One offscreen WebGL2 context (`OffscreenCanvas`) draws each
+ * card's curved bevel and glare and hands it over without copying (`transferToImageBitmap`)
+ * to that card's `<canvas class="glass-canvas">` (GlassLight). The canvas lives inside the
+ * card, so it scrolls with it. Without WebGL2/OffscreenCanvas the CSS light layers are moved
+ * with transform instead. Draws at most once per frame, only for visible cards within the
+ * light's reach, and only when something changes (mouse, scroll, new cards animating in).
  */
 
 const VERT = `
@@ -15,7 +14,7 @@ attribute vec2 aPosition;
 void main () { gl_Position = vec4(aPosition, 0.0, 1.0); }
 `;
 
-// Mismo shader que src/glass/glass.frag de la versión Rust.
+// Same shader as src/glass/glass.frag in the Rust version.
 const FRAG = `
 precision highp float;
 uniform vec2 uRes;
@@ -74,10 +73,10 @@ void main() {
 }
 `;
 
-/** Ancho del bisel en px (igual que `W` en el shader). */
+/** Bevel width in px; must match `W` in the shader. */
 const BEVEL_PX = 12;
 const MAX_DPR = 2;
-/** Radio del foco de luz en px: más allá la card se ve igual esté donde esté el ratón. */
+/** Light radius in px; beyond it a card looks the same wherever the mouse is. */
 const LIGHT_REACH_PX = 40 * 16;
 
 class GlassGl {
@@ -97,7 +96,7 @@ class GlassGl {
 				gl.getUniformLocation(program, n),
 			]),
 		);
-		// Esquina continua de iOS donde se pinta (`corner-shape`, solo con ratón), si no redonda.
+		// Match the CSS corner: iOS continuous corner where `corner-shape` applies (mouse only), else round.
 		const continuous = CSS.supports('corner-shape', 'superellipse(1.82)') && matchMedia('(pointer: fine)').matches;
 		this.corner = continuous ? 3.53 : 2;
 	}
@@ -123,7 +122,7 @@ class GlassGl {
 		gl.bindAttribLocation(program, 0, 'aPosition');
 		gl.linkProgram(program);
 		if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-		// Quad a pantalla completa.
+		// Full-screen quad.
 		gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
 		gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, -1, 1, 1, 1, 1, -1]), gl.STATIC_DRAW);
 		gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
@@ -135,7 +134,7 @@ class GlassGl {
 		return new GlassGl(canvas, gl, program);
 	}
 
-	/** Dibuja en `target` el bisel de una card de `w`×`h` px CSS con la luz en (mx, my). */
+	/** Draws the bevel of a `w`×`h` CSS px card into `target`, lit from (mx, my). */
 	draw(target: HTMLCanvasElement, w: number, h: number, mx: number, my: number, radius: number, alpha: number) {
 		const dpr = Math.min(devicePixelRatio, MAX_DPR);
 		const dw = Math.round(w * dpr);
@@ -150,7 +149,7 @@ class GlassGl {
 		gl.viewport(0, 0, dw, dh);
 		gl.clearColor(0, 0, 0, 0);
 		gl.clear(gl.COLOR_BUFFER_BIT);
-		// biome-ignore lint/correctness/useHookAtTopLevel: WebGL, no es un hook de React
+		// biome-ignore lint/correctness/useHookAtTopLevel: WebGL call, not a React hook
 		gl.useProgram(this.program);
 		gl.uniform2f(loc.uRes, dw, dh);
 		gl.uniform1f(loc.uDpr, dpr);
@@ -159,7 +158,7 @@ class GlassGl {
 		gl.uniform4f(loc.uRect, 0, 0, w, h);
 		gl.uniform1f(loc.uRad, radius);
 		gl.uniform1f(loc.uAlpha, alpha);
-		// Solo las cuatro tiras del borde (más la curva de las esquinas), sin solaparse.
+		// Only draw the four non-overlapping edge strips (plus the corner curves).
 		gl.enable(gl.SCISSOR_TEST);
 		const band = BEVEL_PX + 2 + 0.3 * radius;
 		const bh = Math.min(band, h / 2);
@@ -171,7 +170,7 @@ class GlassGl {
 			[w - bw, bh, bw, h - 2 * bh],
 		];
 		for (const [sx, sy, sw, sh] of strips) {
-			// Mismo redondeo en todos los límites: las tiras vecinas comparten borde exacto.
+			// Round every bound the same way so neighboring strips share an exact edge.
 			const x0 = Math.round(sx * dpr);
 			const x1 = Math.round((sx + sw) * dpr);
 			const y0 = Math.round(sy * dpr);
@@ -184,7 +183,7 @@ class GlassGl {
 		this.transfer(target, dw, dh);
 	}
 
-	/** Deja vacío el lienzo de una card (fuera del alcance de la luz). */
+	/** Clears a card's canvas once it is out of the light's reach. */
 	clear(target: HTMLCanvasElement) {
 		this.canvas.width = 1;
 		this.canvas.height = 1;
@@ -206,7 +205,7 @@ function radiusPx(el: Element): number {
 	return Number.parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
 }
 
-/** Opacidad visible de una card: la suya por la de su contenedor animado más cercano. */
+/** Returns a card's visible opacity: its own times its nearest (animated) parent's. */
 function shown(el: HTMLElement): number {
 	const own = Number.parseFloat(getComputedStyle(el).opacity) || 0;
 	const parent = el.parentElement;
@@ -215,8 +214,8 @@ function shown(el: HTMLElement): number {
 }
 
 /**
- * Activa la luz del cristal que sigue al ratón. Devuelve la función que la desactiva.
- * En táctil o con movimiento reducido no hace nada (quedan el canto y reflejo fijos).
+ * Starts the mouse-following glass light and returns a function that stops it.
+ * Does nothing on touch or with reduced motion; the static CSS edge and sheen remain.
  */
 export function lightFollow(): () => void {
 	if (!matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -229,15 +228,14 @@ export function lightFollow(): () => void {
 
 	let mouse: [number, number] | null = null;
 	let queued = false;
-	let until = 0; // hasta cuándo seguir recolocando (animaciones en curso)
+	let until = 0; // keep re-placing until then, while animations run
 	let frame = 0;
 
-	/** Bisel WebGL de una card en su lienzo (o lo vacía si la luz no llega). */
 	const placeGl = (gl: GlassGl, card: HTMLElement, r: DOMRect, x: number, y: number, near: boolean) => {
 		const canvas = card.querySelector<HTMLCanvasElement>(':scope > canvas.glass-canvas');
 		if (!canvas) return;
 		if (near) {
-			// Tamaño sin transformaciones (zoom del hover) y ratón en ese espacio.
+			// Untransformed size (ignores the hover zoom), with the mouse mapped into that space.
 			const w = card.offsetWidth;
 			const h = card.offsetHeight;
 			gl.draw(
@@ -255,7 +253,7 @@ export function lightFollow(): () => void {
 			delete canvas.dataset.lit;
 		}
 	};
-	/** Respaldo sin WebGL: desplaza las capas CSS de luz de la card. */
+	// Fallback without WebGL: move the card's CSS light layers.
 	const placeCss = (card: HTMLElement, r: DOMRect, x: number, y: number, near: boolean) => {
 		const [lx, ly] = near ? [x - r.left, y - r.top] : [-9999, -9999];
 		const transform = `translate(${lx.toFixed(0)}px, ${ly.toFixed(0)}px) translate(-2.5rem, -2.5rem) scale(16)`;
@@ -282,8 +280,7 @@ export function lightFollow(): () => void {
 		place();
 		if (performance.now() < until) schedule();
 	};
-	// Una actualización como mucho por fotograma (requestAnimationFrame: los temporizadores
-	// se ralentizan dentro de iframes).
+	// At most one update per frame; requestAnimationFrame because timers are throttled in iframes.
 	const schedule = () => {
 		if (queued) return;
 		queued = true;
@@ -296,12 +293,12 @@ export function lightFollow(): () => void {
 
 	const onMove = (e: PointerEvent) => {
 		mouse = [e.clientX, e.clientY];
-		pump(300); // zoom del hover con el ratón ya quieto
+		pump(300); // hover zoom keeps animating after the mouse stops
 	};
-	const onScroll = () => pump(700); // aparición al entrar en pantalla
+	const onScroll = () => pump(700); // cards fade in as they enter the viewport
 	addEventListener('pointermove', onMove, { passive: true });
 	addEventListener('scroll', onScroll, { passive: true });
-	// Cards nuevas (filtro de skills, cambio de idioma): su luz parte del ratón.
+	// New cards (skills filter, locale change) need light placed as they animate in.
 	const observer = new MutationObserver((records) => {
 		const added = records.some((r) =>
 			[...r.addedNodes].some((n) => n instanceof Element && (n.matches('.glass') || n.querySelector('.glass'))),
