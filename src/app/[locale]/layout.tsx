@@ -78,7 +78,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 	const messages = await getMessages();
 
 	return (
-		<html lang={locale} className={inter.variable}>
+		<html lang={locale} className={inter.variable} suppressHydrationWarning>
 			<head>
 				<meta
 					name="viewport"
@@ -86,6 +86,14 @@ export default async function LocaleLayout({ children, params }: Props) {
 				/>
 				<meta name="theme-color" content="#1e3a8a" />
 				<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+				{/* Entrance animations wait for the first painted frame, so the page never appears
+				    mid-animation. Without JavaScript they simply run. */}
+				<script
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: static inline script, no user input
+					dangerouslySetInnerHTML={{
+						__html: 'document.documentElement.classList.add("hold");requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("hold")));',
+					}}
+				/>
 			</head>
 			<body className={`${inter.className} antialiased`}>
 				<div className="fixed inset-0 bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900" />

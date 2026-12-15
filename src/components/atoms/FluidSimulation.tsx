@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 
 /** After this long without input the ink is invisible, so the loop stops (0 % GPU). */
 const IDLE_MS = 2000;
+// Controls whose tap must respond before the ink.
+const CONTROLS = 'a, button, input, textarea, select, label, [role=tab], [role=button]';
 /** Held finger: random push per frame and the fraction of a stroke's color it emits. */
 const HOLD_FORCE = 45;
 const HOLD_COLOR = 0.25;
@@ -852,6 +854,10 @@ function FluidSimulation({
 		let lastInput = performance.now();
 		let running = true;
 		/** Restarts the loop if it went idle. */
+		// While a tap on a control is pending, frames are skipped so the click isn't stuck behind
+		// a simulation step.
+		let paused = false;
+
 		function wake() {
 			lastInput = performance.now();
 			if (!running && !disposed) {
@@ -863,6 +869,10 @@ function FluidSimulation({
 
 		function updateFrame() {
 			if (disposed) return;
+			if (paused) {
+				requestAnimationFrame(updateFrame);
+				return;
+			}
 			if (performance.now() - lastInput > IDLE_MS && !pointers[0].held) {
 				// Idle: the ink is no longer visible, so clear the canvas and stop the loop.
 				running = false;
@@ -1182,14 +1192,34 @@ function FluidSimulation({
 		// Mouse/pen use pointer events; fingers use touch events because the browser cancels
 		// pointer events once scrolling starts, and the trail must keep following the finger.
 		const mouse = (e: PointerEvent) => e.pointerType !== 'touch';
+		const press = (x: number, y: number, id: number) => {
+			const pointer = pointers[0];
+			updatePointerDownData(pointer, id, scaleByPixelRatio(x), scaleByPixelRatio(y));
+			clickSplat(pointer);
+			wake();
+		};
+		// A tap on a control splats only after its click has been handled and painted, so the
+		// UI responds first. Fallback timer for taps that never become a click (scroll).
+		let pending: { x: number; y: number } | null = null;
+		const resume = () => {
+			paused = false;
+			const p = pending;
+			pending = null;
+			if (p && !disposed) press(p.x, p.y, -1);
+		};
+		const defer = (x: number, y: number) => {
+			paused = true;
+			pending = { x, y };
+			addEventListener('click', () => requestAnimationFrame(() => setTimeout(resume)), { once: true, signal });
+			setTimeout(resume, 500);
+		};
+		const onControl = (t: EventTarget | null) => t instanceof Element && !!t.closest(CONTROLS);
 		window.addEventListener(
 			'pointerdown',
 			(e) => {
 				if (disposed || !mouse(e)) return;
-				const pointer = pointers[0];
-				updatePointerDownData(pointer, -1, scaleByPixelRatio(e.clientX), scaleByPixelRatio(e.clientY));
-				clickSplat(pointer);
-				wake();
+				if (onControl(e.target)) defer(e.clientX, e.clientY);
+				else press(e.clientX, e.clientY, -1);
 			},
 			{ signal },
 		);
@@ -1219,12 +1249,13 @@ function FluidSimulation({
 				const t = e.touches[0];
 				if (disposed || !t) return;
 				anchor = { x: t.clientX, pageY: t.clientY + scrollY, at: scrollY };
-				const pointer = pointers[0];
+				if (onControl(e.target)) {
+					defer(t.clientX, t.clientY);
+					return;
+				}
 				// A tap splats like a click; holding keeps ink flowing.
-				updatePointerDownData(pointer, t.identifier, scaleByPixelRatio(t.clientX), scaleByPixelRatio(t.clientY));
-				clickSplat(pointer);
-				pointer.held = true;
-				wake();
+				press(t.clientX, t.clientY, t.identifier);
+				pointers[0].held = true;
 			},
 			{ signal, passive: true },
 		);
@@ -1233,6 +1264,8 @@ function FluidSimulation({
 			(e) => {
 				const t = e.touches[0];
 				if (disposed || !t) return;
+				// Sliding off a control is a scroll, not a tap: the ink follows right away.
+				if (paused) resume();
 				const now = scrollY;
 				const pageY = anchor && anchor.at !== now ? anchor.pageY : t.clientY + now;
 				anchor = { x: t.clientX, pageY, at: now };

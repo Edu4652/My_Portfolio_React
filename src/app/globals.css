@@ -659,6 +659,11 @@ html.glass-gl :is(.glass-light, .glass-sheen) { display: none; }
 @keyframes pop-in { from { opacity: 0; transform: scale(0.8); } }
 @keyframes header-in { from { transform: translateY(-100%); } to { transform: none; } }
 
+/* Held until the first painted frame (see the inline script in the layout). */
+html.hold :is(.enter, .header-in) {
+	animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	.enter { animation: enter var(--enter-dur, 0.6s) cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms) both; }
 	.bob { animation: bob 2s ease-in-out infinite; }
