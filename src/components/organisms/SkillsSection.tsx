@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
-import React, { memo, useCallback, useMemo, useState } from 'react';
+import React, { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Reveal } from 'react-awesome-reveal';
 import { GlassLight } from '@/components/atoms/GlassLight';
 import { Icon } from '@/components/atoms/Icon';
@@ -45,6 +45,9 @@ CategoryButton.displayName = 'CategoryButton';
 const SkillsSection: React.FC = () => {
 	const t = useTranslations('skills');
 	const [activeCategory, setActiveCategory] = useState<string>('featured');
+	// Wrapper height before a filter change, so the blocks below glide instead of jumping.
+	const wrap = useRef<HTMLDivElement>(null);
+	const glideFrom = useRef<number | null>(null);
 
 	const getCategoryLabel = useCallback(
 		(category: string): string => {
@@ -69,8 +72,46 @@ const SkillsSection: React.FC = () => {
 	}, [activeCategory]);
 
 	const handleCategoryChange = useCallback((category: string) => {
+		const el = wrap.current;
+		if (el) {
+			glideFrom.current = el.offsetHeight;
+			el.style.height = `${el.offsetHeight}px`;
+			el.style.overflow = 'hidden';
+		}
 		setActiveCategory(category);
 	}, []);
+
+	// After the new grid renders: growing animates the wrapper's height; shrinking fades the
+	// blocks below in place, since sliding them up from far below reads as a flash.
+	useLayoutEffect(() => {
+		const el = wrap.current;
+		const grid = el?.lastElementChild as HTMLElement | null;
+		const from = glideFrom.current;
+		if (!el || !grid || from === null) return;
+		glideFrom.current = null;
+		const to = grid.offsetHeight;
+		const below = el.nextElementSibling as HTMLElement | null;
+		if (to < from) {
+			// Overflow stays hidden so the old grid, still fading out, doesn't cover the blocks below.
+			el.style.height = `${to}px`;
+			if (below) {
+				below.style.transition = 'none';
+				below.style.opacity = '0';
+				void below.offsetHeight; // flush so the fade starts from 0
+				below.style.transition = 'opacity 0.25s ease-out';
+				below.style.opacity = '1';
+			}
+		} else {
+			void el.offsetHeight; // flush the start height so the transition runs
+			el.style.transition = 'height 0.25s ease-out';
+			el.style.height = `${to}px`;
+		}
+		const t = setTimeout(() => {
+			for (const p of ['height', 'overflow', 'transition']) el.style.removeProperty(p);
+			for (const p of ['opacity', 'transition']) below?.style.removeProperty(p);
+		}, 260);
+		return () => clearTimeout(t);
+	}, [activeCategory]);
 
 	return (
 		<section id="skills" className="py-20 relative">
@@ -111,7 +152,10 @@ const SkillsSection: React.FC = () => {
 					</motion.div>
 				</Reveal>
 
-				<AnimatePresence mode="wait">
+				{/* popLayout: the new grid takes the layout at once while the old one fades out on top,
+				    instead of an empty gap between them. */}
+				<div ref={wrap} className="relative">
+				<AnimatePresence mode="popLayout">
 					<motion.div
 						key={activeCategory}
 						initial={{ opacity: 0, y: 20 }}
@@ -126,6 +170,7 @@ const SkillsSection: React.FC = () => {
 						))}
 					</motion.div>
 				</AnimatePresence>
+				</div>
 
 				<Reveal triggerOnce>
 					<motion.div

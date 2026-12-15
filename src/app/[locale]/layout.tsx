@@ -86,6 +86,14 @@ export default async function LocaleLayout({ children, params }: Props) {
 				/>
 				<meta name="theme-color" content="#1e3a8a" />
 				<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+				{/* A reload from the very top skips scroll restoration: restoring 0 while the page
+				    loads let Chrome's scroll anchoring push it ~200 px down. Elsewhere it restores. */}
+				<script
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: static inline script, no user input
+					dangerouslySetInnerHTML={{
+						__html: "addEventListener('pagehide',()=>{history.scrollRestoration=scrollY===0?'manual':'auto'});",
+					}}
+				/>
 			</head>
 			<body className={`${inter.className} antialiased`}>
 				<div className="fixed inset-0 bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900" />
