@@ -28,12 +28,13 @@ a,
 	-webkit-tap-highlight-color: transparent;
 }
 
+/* No `border: none` here: it reset the width to `medium`, so on blur buttons briefly grew
+   a 3px border (transition-all), which looked like a white ring and could rewrap rows. */
 button:focus,
 a:focus,
 [role="button"]:focus {
 	outline: none !important;
 	box-shadow: none !important;
-	border: none;
 }
 
 button:focus-visible,
@@ -41,7 +42,6 @@ a:focus-visible,
 [role="button"]:focus-visible {
 	outline: none !important;
 	box-shadow: none !important;
-	border: none;
 }
 
 button:active,
