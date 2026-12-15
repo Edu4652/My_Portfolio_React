@@ -50,7 +50,7 @@ const HeroSection: React.FC = () => {
 
 			<div className="container mx-auto my-auto px-4 sm:px-6 relative z-10 w-full">
 				<div className="text-center max-w-4xl mx-auto space-y-4 sm:space-y-6">
-					<div className="enter mb-3 sm:mb-6" style={enter(300, 30, 1)}>
+					<div className="enter mb-3 sm:mb-6" style={enter(0, 30, 1)}>
 						<Badge variant="glass" size="lg" animated>
 							<Icon name="heart" size={16} className="mr-2" />
 							{t('greeting')}
@@ -59,26 +59,26 @@ const HeroSection: React.FC = () => {
 
 					<div className="float">
 						<div className="inline-block">
-							<h1 className="enter text-4xl sm:text-5xl md:text-7xl font-bold mb-3 sm:mb-6 mt-4" style={enter(500, 50, 0.8)}>
+							<h1 className="enter text-4xl sm:text-5xl md:text-7xl font-bold mb-3 sm:mb-6 mt-4" style={enter(0, 50, 0.8)}>
 								<span className="glitch relative inline-block text-blue-400">{personalInfo.name}</span>
 							</h1>
 						</div>
 					</div>
 
-					<h2 className="enter text-xl sm:text-2xl md:text-3xl text-gray-300 mb-2 sm:mb-4" style={enter(800, 30, 1)}>
+					<h2 className="enter text-xl sm:text-2xl md:text-3xl text-gray-300 mb-2 sm:mb-4" style={enter(120, 30, 1)}>
 						{t('title')}
 					</h2>
 
 					<p
 						className="enter text-base sm:text-lg text-gray-500 mb-4 sm:mb-8 max-w-2xl mx-auto leading-relaxed px-4"
-						style={enter(1100, 20, 1)}
+						style={enter(240, 20, 1)}
 					>
 						{t('description')}
 					</p>
 
-					<div className="enter flex flex-wrap justify-center gap-3 mb-6 sm:mb-12" style={enter(500, 30, 1)}>
+					<div className="enter flex flex-wrap justify-center gap-3 mb-6 sm:mb-12" style={enter(300, 30, 1)}>
 						{['React', 'TypeScript', 'Node.js', 'Next.js'].map((tech, i) => (
-							<div key={tech} className="enter" style={enter(1000 + i * 100, 0, 0.8)}>
+							<div key={tech} className="enter" style={enter(360 + i * 60, 0, 0.8)}>
 								<Badge variant="glass" size="md" animated>
 									{tech}
 								</Badge>
@@ -88,7 +88,7 @@ const HeroSection: React.FC = () => {
 
 					<div
 						className="enter flex flex-col sm:flex-row gap-4 sm:gap-12 justify-center items-center px-4"
-						style={enter(700, 30, 1)}
+						style={enter(420, 30, 1)}
 					>
 						<Magnetic>
 							<Button
@@ -115,7 +115,7 @@ const HeroSection: React.FC = () => {
 						</Magnetic>
 					</div>
 
-					<div className="enter flex justify-center gap-6 mt-12" style={enter(900, 30, 1)}>
+					<div className="enter flex justify-center gap-6 mt-12" style={enter(540, 30, 1)}>
 						<a href={personalInfo.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={SOCIAL}>
 							<Icon name="github" size={24} />
 						</a>
@@ -128,7 +128,7 @@ const HeroSection: React.FC = () => {
 
 			<div
 				className="enter relative mt-8 md:mt-0 md:absolute md:bottom-8 w-full flex justify-center"
-				style={enter(2000, 20, 1)}
+				style={enter(800, 20, 1)}
 			>
 				<div className="bob flex flex-col items-center text-gray-400 text-center">
 					<span className="text-sm mb-2">{t('scroll')}</span>
