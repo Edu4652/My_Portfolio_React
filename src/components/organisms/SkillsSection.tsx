@@ -42,7 +42,6 @@ CategoryButton.displayName = 'CategoryButton';
 const SkillsSection: React.FC = () => {
 	const t = useTranslations('skills');
 	const [activeCategory, setActiveCategory] = useState<string>('featured');
-	const [clicked, setClicked] = useState(false);
 	// Wrapper height before a filter change, so the blocks below glide instead of jumping.
 	const wrap = useRef<HTMLDivElement>(null);
 	const glideFrom = useRef<number | null>(null);
@@ -70,7 +69,6 @@ const SkillsSection: React.FC = () => {
 	}, [activeCategory]);
 
 	const handleCategoryChange = useCallback((category: string) => {
-		setClicked(true);
 		const el = wrap.current;
 		if (el) {
 			glideFrom.current = el.offsetHeight;
@@ -145,12 +143,11 @@ const SkillsSection: React.FC = () => {
 				<div
 					key={activeCategory}
 					className="enter grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-					// Starts opaque so there's no empty frame between grids.
-					style={{ ...enter(0, 8, 1), '--enter-dur': '0.25s', '--enter-o': 1 } as React.CSSProperties}
+					style={{ ...enter(0, 20, 1), '--enter-dur': '0.3s' } as React.CSSProperties}
 					role="tabpanel"
 				>
 					{filteredSkills.map((skill) => (
-						<SkillCard key={`${activeCategory}-${skill.id}`} skill={skill} shown={clicked} />
+						<SkillCard key={`${activeCategory}-${skill.id}`} skill={skill} />
 					))}
 				</div>
 				</div>

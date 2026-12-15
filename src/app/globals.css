@@ -614,7 +614,7 @@ html.glass-gl :is(.glass-light, .glass-sheen) { display: none; }
 /* CSS animations run on the compositor and keep the main thread free during load. */
 @keyframes enter {
 	from {
-		opacity: var(--enter-o, 0.01);
+		opacity: 0.01;
 		transform: translateY(var(--enter-y, 30px)) scale(var(--enter-scale, 1));
 	}
 }
