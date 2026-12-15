@@ -20,21 +20,21 @@ const HeroSection: React.FC = () => {
 		from: { opacity: 0.01, y: 50, scale: 0.8 },
 		to: { opacity: 1, y: 0, scale: 1 },
 		config: { tension: 300, friction: 30 },
-		delay: 500,
+		delay: 0,
 	});
 
 	const subtitleAnimation = useSpring({
 		from: { opacity: 0.01, y: 30 },
 		to: { opacity: 1, y: 0 },
 		config: { tension: 300, friction: 30 },
-		delay: 800,
+		delay: 120,
 	});
 
 	const descriptionAnimation = useSpring({
 		from: { opacity: 0.01, y: 20 },
 		to: { opacity: 1, y: 0 },
 		config: { tension: 300, friction: 30 },
-		delay: 1100,
+		delay: 240,
 	});
 
 	const containerVariants = {
@@ -44,7 +44,7 @@ const HeroSection: React.FC = () => {
 		visible: {
 			opacity: 1,
 			transition: {
-				staggerChildren: 0.2,
+				staggerChildren: 0.12,
 				delayChildren: 0.3,
 			},
 		},
@@ -81,7 +81,12 @@ const HeroSection: React.FC = () => {
 					animate="visible"
 					className="text-center max-w-4xl mx-auto space-y-4 sm:space-y-6"
 				>
-					<motion.div variants={itemVariants} className="mb-3 sm:mb-6">
+					<motion.div
+						initial={{ opacity: 0.01, y: 30 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={{ duration: 0.6 }}
+						className="mb-3 sm:mb-6"
+					>
 						<Badge variant="glass" size="lg" animated>
 							<Icon name="heart" size={16} className="mr-2" />
 							{t('greeting')}
@@ -119,7 +124,7 @@ const HeroSection: React.FC = () => {
 								key={tech}
 								initial={{ opacity: 0, scale: 0.8 }}
 								animate={{ opacity: 1, scale: 1 }}
-								transition={{ delay: 1 + index * 0.1 }}
+								transition={{ delay: 0.36 + index * 0.06 }}
 							>
 								<Badge variant="glass" size="md" animated>
 									{tech}
@@ -199,7 +204,7 @@ const HeroSection: React.FC = () => {
 			<motion.div
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}
-				transition={{ delay: 2, duration: 0.5 }}
+				transition={{ delay: 0.8, duration: 0.5 }}
 				className="relative mt-8 md:mt-0 md:absolute md:bottom-8 w-full flex justify-center"
 			>
 				<motion.div
