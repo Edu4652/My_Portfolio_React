@@ -8,4 +8,3 @@ export { Icon } from './Icon';
 export { LanguageSwitcher } from './LanguageSwitcher';
 export { LoadingFallback } from './LoadingFallback';
 export { PageTransition } from './PageTransition';
-export { ScrollReveal } from './ScrollReveal';

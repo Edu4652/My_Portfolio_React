@@ -6,7 +6,6 @@ import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import { Reveal } from 'react-awesome-reveal';
 import { Button } from '@/components/atoms/Button';
 import { Icon, IconName } from '@/components/atoms/Icon';
-import { ScrollReveal } from '@/components/atoms/ScrollReveal';
 import { ProjectCard } from '@/components/molecules/ProjectCard';
 import { personalInfo, projects } from '@/data/portfolio';
 import { createSlideUpVariant } from '@/utils/animation';
@@ -83,19 +82,21 @@ const ProjectsSection: React.FC = () => {
 					</motion.div>
 				</Reveal>
 
-				<ScrollReveal direction="up" delay={200}>
-					<motion.div
-						initial={{ opacity: 0, y: 20 }}
-						whileInView={{ opacity: 1, y: 0 }}
-						transition={{ duration: 0.5 }}
-						className="mb-16"
-					>
-						<div className="flex items-center gap-4 mb-8">
+				{/* Only the headings and cards reveal, never their whole block: nested reveals delayed
+				    the cards until all of them ended. Cards stagger by column, so lower rows don't wait. */}
+				<div className="mb-16">
+						<motion.div
+							initial={{ opacity: 0, y: 20 }}
+							whileInView={{ opacity: 1, y: 0 }}
+							viewport={{ once: true }}
+							transition={{ duration: 0.5 }}
+							className="flex items-center gap-4 mb-8"
+						>
 							<RotatingIcon name="star" size={24} className="text-yellow-400" />
 							<h3 className="text-2xl font-bold">
 								<span className="text-white">{t('featuredProjects')}</span>
 							</h3>
-						</div>
+						</motion.div>
 
 						<div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 							{featuredProjects.map((project, index) => (
@@ -104,8 +105,8 @@ const ProjectsSection: React.FC = () => {
 									initial={{ opacity: 0, y: 50 }}
 									whileInView={{ opacity: 1, y: 0 }}
 									transition={{
-										duration: 0.6,
-										delay: index * 0.2,
+										duration: 0.4,
+										delay: (index % 2) * 0.1,
 									}}
 									viewport={{ once: true }}
 								>
@@ -113,17 +114,16 @@ const ProjectsSection: React.FC = () => {
 								</motion.div>
 							))}
 						</div>
-					</motion.div>
-				</ScrollReveal>
+				</div>
 
-				<ScrollReveal direction="up" delay={400}>
-					<motion.div
-						initial={{ opacity: 0, y: 20 }}
-						whileInView={{ opacity: 1, y: 0 }}
-						transition={{ duration: 0.5 }}
-						className="mb-12"
-					>
-						<div className="flex items-center justify-between mb-8">
+				<div className="mb-12">
+						<motion.div
+							initial={{ opacity: 0, y: 20 }}
+							whileInView={{ opacity: 1, y: 0 }}
+							viewport={{ once: true }}
+							transition={{ duration: 0.5 }}
+							className="flex items-center justify-between mb-8"
+						>
 							<div className="flex items-center gap-4">
 								<PulsingIcon name="code" size={24} className="text-blue-400" />
 								<h3 className="text-2xl font-bold">
@@ -142,7 +142,7 @@ const ProjectsSection: React.FC = () => {
 									{t('viewGitHub')}
 								</Button>
 							</motion.div>
-						</div>
+						</motion.div>
 
 						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 							{projects.map((project, index) => (
@@ -155,8 +155,8 @@ const ProjectsSection: React.FC = () => {
 									initial={{ opacity: 0, y: 50 }}
 									whileInView={{ opacity: 1, y: 0 }}
 									transition={{
-										duration: 0.6,
-										delay: index * 0.1,
+										duration: 0.4,
+										delay: (index % 3) * 0.1,
 									}}
 									viewport={{ once: true }}
 								>
@@ -164,8 +164,7 @@ const ProjectsSection: React.FC = () => {
 								</motion.div>
 							))}
 						</div>
-					</motion.div>
-				</ScrollReveal>
+				</div>
 
 				<Reveal triggerOnce>
 					<motion.div
