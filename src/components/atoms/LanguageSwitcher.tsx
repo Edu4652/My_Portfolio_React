@@ -60,7 +60,7 @@ export const LanguageSwitcher = () => {
 				<span className="uppercase">{locale}</span>
 			</button>
 
-			{/* Always rendered; open/closed is a CSS state (no exit animation, as in Rust). */}
+			{/* Always rendered; open/closed is a CSS state. */}
 			<div
 				className={`absolute right-0 mt-2 w-52 z-50 bg-gray-900/95 backdrop-blur-md rounded-lg border border-white/10 shadow-xl overflow-hidden origin-top transition-all duration-200 ease-out ${
 					isOpen

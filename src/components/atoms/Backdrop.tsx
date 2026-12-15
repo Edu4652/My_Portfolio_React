@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 // Particles and constellation on one canvas with one rAF loop (port of the Rust
-// `backdrop.rs`). Same formulas and parameters as the old SVG + spring version.
+// `backdrop.rs`).
 
 const PARTICLES = 50;
 const MOUSE_RADIUS = 200;
@@ -174,5 +174,8 @@ export function Backdrop() {
 		};
 	}, []);
 
-	return <canvas ref={ref} className="pointer-events-none fixed inset-0 z-10 w-full h-full" aria-hidden="true" />;
+	return (
+		// biome-ignore lint/a11y/noAriaHiddenOnFocusable: a canvas isn't focusable; this one is decorative
+		<canvas ref={ref} className="pointer-events-none fixed inset-0 z-10 w-full h-full" aria-hidden="true" />
+	);
 }

@@ -853,11 +853,11 @@ function FluidSimulation({
 
 		let lastInput = performance.now();
 		let running = true;
-		/** Restarts the loop if it went idle. */
-		// While a tap on a control is pending, frames are skipped so the click isn't stuck behind
-		// a simulation step.
+		// While a tap on a control is pending, frames are skipped so its click isn't queued
+		// behind a simulation step.
 		let paused = false;
 
+		/** Restarts the loop if it went idle. */
 		function wake() {
 			lastInput = performance.now();
 			if (!running && !disposed) {

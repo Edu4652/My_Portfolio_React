@@ -48,31 +48,29 @@ const ContactSection = dynamic(
 const HomePage: React.FC = () => {
 	return (
 		<MainLayout>
-			<>
-				<Header />
+			<Header />
 
-				<Suspense fallback={<LoadingFallback />}>
-					<HeroSection />
-				</Suspense>
+			<Suspense fallback={<LoadingFallback />}>
+				<HeroSection />
+			</Suspense>
 
-				<Suspense fallback={<LoadingFallback />}>
-					<ProjectsSection />
-				</Suspense>
+			<Suspense fallback={<LoadingFallback />}>
+				<ProjectsSection />
+			</Suspense>
 
-				<Suspense fallback={<LoadingFallback />}>
-					<SkillsSection />
-				</Suspense>
+			<Suspense fallback={<LoadingFallback />}>
+				<SkillsSection />
+			</Suspense>
 
-				<Suspense fallback={<LoadingFallback />}>
-					<ExperienceSection />
-				</Suspense>
+			<Suspense fallback={<LoadingFallback />}>
+				<ExperienceSection />
+			</Suspense>
 
-				<Suspense fallback={<LoadingFallback />}>
-					<ContactSection />
-				</Suspense>
+			<Suspense fallback={<LoadingFallback />}>
+				<ContactSection />
+			</Suspense>
 
-				<Footer />
-			</>
+			<Footer />
 		</MainLayout>
 	);
 };

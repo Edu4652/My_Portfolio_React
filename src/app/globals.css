@@ -28,8 +28,8 @@ a,
 	-webkit-tap-highlight-color: transparent;
 }
 
-/* No `border: none` here: it reset the width to `medium`, so on blur buttons briefly grew
-   a 3px border (transition-all), which looked like a white ring and could rewrap rows. */
+/* No `border: none`: it resets the width to `medium`, which transition-all then animates on
+   blur (a 3px ring that can rewrap tab rows). */
 button:focus,
 a:focus,
 [role="button"]:focus {
@@ -611,8 +611,7 @@ html.glass-gl :is(.glass-light, .glass-sheen) { display: none; }
 	display: none !important;
 }
 
-/* CSS animations instead of JS springs, as in the Rust version: they run on the
-   compositor and don't keep the main thread busy during load. */
+/* CSS animations run on the compositor and keep the main thread free during load. */
 @keyframes enter {
 	from {
 		opacity: var(--enter-o, 0.01);
@@ -679,7 +678,7 @@ html.hold :is(.enter, .header-in) {
 	.pop-in { animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 	.header-in { animation: header-in 0.5s ease-out both; }
 
-	/* On-scroll reveal (see useRevealOnScroll): `.io` → `.io.in`. */
+	/* On-scroll reveal (see RevealOnScroll): `.io` → `.io.in`. */
 	.io { opacity: 0; transform: translate(var(--io-x, 0), var(--io-y, 30px)) scale(var(--io-scale, 1)); }
 	.io.in {
 		opacity: 1;

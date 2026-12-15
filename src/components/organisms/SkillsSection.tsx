@@ -80,20 +80,34 @@ const SkillsSection: React.FC = () => {
 		setActiveCategory(category);
 	}, []);
 
-	// After the new grid renders: animate the wrapper from the old height to the grid's own.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: runs on each filter change
+	// After the new grid renders: growing animates the wrapper's height; shrinking fades the
+	// blocks below in place, since sliding them up from far below reads as a flash.
 	useLayoutEffect(() => {
 		const el = wrap.current;
 		const grid = el?.firstElementChild as HTMLElement | null;
-		if (!el || !grid || glideFrom.current === null) return;
+		const from = glideFrom.current;
+		if (!el || !grid || from === null) return;
 		glideFrom.current = null;
-		void el.offsetHeight; // flush the start height so the transition runs
-		el.style.transition = 'height 0.25s ease-out';
-		el.style.height = `${grid.offsetHeight}px`;
-		const t = setTimeout(() => {
+		const to = grid.offsetHeight;
+		const below = el.nextElementSibling as HTMLElement | null;
+		if (to < from) {
 			el.style.removeProperty('height');
 			el.style.removeProperty('overflow');
-			el.style.removeProperty('transition');
+			if (below) {
+				below.style.transition = 'none';
+				below.style.opacity = '0';
+				void below.offsetHeight; // flush so the fade starts from 0
+				below.style.transition = 'opacity 0.25s ease-out';
+				below.style.opacity = '1';
+			}
+		} else {
+			void el.offsetHeight; // flush the start height so the transition runs
+			el.style.transition = 'height 0.25s ease-out';
+			el.style.height = `${to}px`;
+		}
+		const t = setTimeout(() => {
+			for (const p of ['height', 'overflow', 'transition']) el.style.removeProperty(p);
+			for (const p of ['opacity', 'transition']) below?.style.removeProperty(p);
 		}, 260);
 		return () => clearTimeout(t);
 	}, [activeCategory]);
@@ -126,12 +140,12 @@ const SkillsSection: React.FC = () => {
 					</div>
 				</div>
 
-				{/* Keyed by filter: changing it re-creates the grid so its entrance animation replays. */}
+				{/* Keyed by filter so a change builds fresh cards and the entrance replays. */}
 				<div ref={wrap}>
 				<div
 					key={activeCategory}
 					className="enter grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-					// Starts opaque: a fade from transparent left one empty frame between grids.
+					// Starts opaque so there's no empty frame between grids.
 					style={{ ...enter(0, 8, 1), '--enter-dur': '0.25s', '--enter-o': 1 } as React.CSSProperties}
 					role="tabpanel"
 				>

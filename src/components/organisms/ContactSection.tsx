@@ -63,7 +63,6 @@ const SocialLink = memo<SocialLinkProps>(({ href, icon, label }) => (
 
 SocialLink.displayName = 'SocialLink';
 
-// Form and details slide in from opposite sides; overlays fade in (no exit animation).
 const FORM_IO = { '--io-x': '-30px', '--io-y': '0px' } as React.CSSProperties;
 const INFO_IO = { '--io-x': '30px', '--io-y': '0px' } as React.CSSProperties;
 const OVERLAY_ENTER = { '--enter-y': '0px', '--enter-dur': '0.3s' } as React.CSSProperties;

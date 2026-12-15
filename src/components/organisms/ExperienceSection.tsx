@@ -10,7 +10,6 @@ import { ExperienceCard } from '@/components/molecules/ExperienceCard';
 import { experiences } from '@/data/portfolio';
 import { useScrollSection } from '@/hooks';
 
-// The closing call to action slides in from the left.
 const CTA_IO = { '--io-x': '-50px', '--io-y': '0px' } as React.CSSProperties;
 
 const ExperienceSection: React.FC = () => {
