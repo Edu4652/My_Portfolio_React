@@ -87,11 +87,13 @@ export default async function LocaleLayout({ children, params }: Props) {
 				<meta name="theme-color" content="#1e3a8a" />
 				<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 				{/* Entrance animations wait for the first painted frame, so the page never appears
-				    mid-animation. Without JavaScript they simply run. */}
+				    mid-animation. Without JavaScript they simply run. A reload from the very top skips
+				    scroll restoration: restoring 0 while the page loads let Chrome's scroll anchoring
+				    push it down. Elsewhere it restores. */}
 				<script
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: static inline script, no user input
 					dangerouslySetInnerHTML={{
-						__html: 'document.documentElement.classList.add("hold");requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("hold")));',
+						__html: 'addEventListener("pagehide",()=>{history.scrollRestoration=scrollY===0?"manual":"auto"});document.documentElement.classList.add("hold");requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("hold")));',
 					}}
 				/>
 			</head>
