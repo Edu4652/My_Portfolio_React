@@ -103,7 +103,8 @@ const SkillsSection: React.FC = () => {
 				<div
 					key={activeCategory}
 					className="enter grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-					style={{ ...enter(0, 20, 1), '--enter-dur': '0.3s' } as React.CSSProperties}
+					// Starts opaque: a fade from transparent left one empty frame between grids.
+					style={{ ...enter(0, 8, 1), '--enter-dur': '0.25s', '--enter-o': 1 } as React.CSSProperties}
 					role="tabpanel"
 				>
 					{filteredSkills.map((skill) => (

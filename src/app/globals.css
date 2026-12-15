@@ -615,7 +615,7 @@ html.glass-gl :is(.glass-light, .glass-sheen) { display: none; }
    compositor and don't keep the main thread busy during load. */
 @keyframes enter {
 	from {
-		opacity: 0.01;
+		opacity: var(--enter-o, 0.01);
 		transform: translateY(var(--enter-y, 30px)) scale(var(--enter-scale, 1));
 	}
 }
