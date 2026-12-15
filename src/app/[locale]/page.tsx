@@ -1,7 +1,7 @@
 import dynamic from 'next/dynamic';
 import type React from 'react';
 import { Suspense } from 'react';
-import { LoadingFallback, PageTransition } from '@/components/atoms';
+import { LoadingFallback } from '@/components/atoms';
 import { Header } from '@/components/organisms';
 import { Footer, MainLayout } from '@/components/templates';
 import { locales } from '@/i18n/config';
@@ -48,7 +48,7 @@ const ContactSection = dynamic(
 const HomePage: React.FC = () => {
 	return (
 		<MainLayout>
-			<PageTransition>
+			<>
 				<Header />
 
 				<Suspense fallback={<LoadingFallback />}>
@@ -72,7 +72,7 @@ const HomePage: React.FC = () => {
 				</Suspense>
 
 				<Footer />
-			</PageTransition>
+			</>
 		</MainLayout>
 	);
 };

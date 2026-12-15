@@ -610,3 +610,73 @@ html.glass-gl :is(.glass-light, .glass-sheen) { display: none; }
 .tech-tags > [hidden] {
 	display: none !important;
 }
+
+/* CSS animations instead of JS springs, as in the Rust version: they run on the
+   compositor and don't keep the main thread busy during load. */
+@keyframes enter {
+	from {
+		opacity: 0.01;
+		transform: translateY(var(--enter-y, 30px)) scale(var(--enter-scale, 1));
+	}
+}
+@keyframes bob {
+	0%, 100% { transform: translateY(0); }
+	50% { transform: translateY(10px); }
+}
+@keyframes float-y {
+	0%, 100% { transform: translateY(-5px); }
+	50% { transform: translateY(5px); }
+}
+@keyframes spin-scale {
+	0% { transform: rotate(0deg) scale(0.8); }
+	50% { transform: rotate(180deg) scale(1.2); }
+	100% { transform: rotate(360deg) scale(0.8); }
+}
+/* 200 ms glitch every 3 s (≈ 6.7% of the cycle). */
+@keyframes glitch {
+	0%, 93.3%, 100% { transform: none; text-shadow: none; }
+	94.6% { transform: translateX(-2px); text-shadow: 2px 0 #f00, -2px 0 #0ff; }
+	96% { transform: translateX(2px); text-shadow: -2px 0 #f00, 2px 0 #0ff; }
+	97.3% { transform: translateX(-1px); text-shadow: 1px 0 #f00, -1px 0 #0ff; }
+	98.6% { transform: translateX(1px); text-shadow: none; }
+}
+@keyframes blob {
+	0%, 100% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; transform: rotate(0deg) scale(1); }
+	20% { border-radius: 70% 30% 30% 70% / 70% 70% 30% 30%; transform: rotate(60deg) scale(1.1); }
+	40% { border-radius: 50% 50% 50% 50% / 60% 40% 60% 40%; transform: rotate(120deg) scale(0.9); }
+	60% { border-radius: 40% 60% 60% 40% / 40% 60% 40% 60%; transform: rotate(180deg) scale(1.05); }
+	80% { border-radius: 60% 40% 40% 60% / 50% 50% 50% 50%; transform: rotate(240deg) scale(0.95); }
+}
+@keyframes spin-full { to { transform: rotate(360deg); } }
+@keyframes pulse-tilt {
+	0%, 100% { transform: scale(1) rotate(0deg); }
+	33% { transform: scale(1.13) rotate(5deg); }
+	50% { transform: scale(1.2) rotate(0deg); }
+	67% { transform: scale(1.13) rotate(-5deg); }
+}
+@keyframes breathe { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+@keyframes pulse-ring { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.1); opacity: 1; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.8); } }
+
+@media (prefers-reduced-motion: no-preference) {
+	.enter { animation: enter var(--enter-dur, 0.6s) cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms) both; }
+	.bob { animation: bob 2s ease-in-out infinite; }
+	.float { animation: float-y 4s ease-in-out infinite; }
+	.glitch { animation: glitch 3s steps(1, end) infinite; }
+	.blob { animation: blob 30s ease-in-out infinite; }
+	.spin-slow { animation: spin-scale 20s linear infinite; }
+	.spin-rev { animation: spin-scale 15s linear infinite reverse; }
+	.spin-2s { animation: spin-full 2s linear infinite; }
+	.pulse-tilt { animation: pulse-tilt 2s ease-in-out infinite; }
+	.breathe { animation: breathe 2s ease-in-out infinite; }
+	.pulse-ring { animation: pulse-ring 1.5s ease-in-out infinite; }
+	.pop-in { animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+	/* On-scroll reveal (see useRevealOnScroll): `.io` → `.io.in`. */
+	.io { opacity: 0; transform: translate(var(--io-x, 0), var(--io-y, 30px)) scale(var(--io-scale, 1)); }
+	.io.in {
+		opacity: 1;
+		transform: none;
+		transition: opacity var(--io-dur, 0.6s) ease-out var(--io-delay, 0ms), transform var(--io-dur, 0.6s) ease-out var(--io-delay, 0ms);
+	}
+}

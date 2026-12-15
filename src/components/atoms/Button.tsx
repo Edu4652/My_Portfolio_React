@@ -1,5 +1,4 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import { motion } from 'framer-motion';
 import React from 'react';
 import { cn } from '@/utils';
 
@@ -39,18 +38,11 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, Var
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 	({ className, variant, size, children, loading = false, icon, iconPosition = 'left', disabled, ...props }, ref) => {
 		return (
-			<motion.button
+			<button
 				ref={ref}
-				className={cn(buttonVariants({ variant, size, className }))}
+				className={cn(buttonVariants({ variant, size, className }), 'hover:scale-[1.02] active:scale-[0.98]')}
 				disabled={disabled || loading}
-				whileHover={{ scale: 1.02 }}
-				whileTap={{ scale: 0.98 }}
-				transition={{ duration: 0.2 }}
-				onClick={props.onClick}
-				onMouseEnter={props.onMouseEnter}
-				onMouseLeave={props.onMouseLeave}
-				onFocus={props.onFocus}
-				onBlur={props.onBlur}
+				{...props}
 			>
 				{loading ? (
 					<div className="flex items-center gap-2">
@@ -64,7 +56,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 						{icon && iconPosition === 'right' && icon}
 					</div>
 				)}
-			</motion.button>
+			</button>
 		);
 	},
 );

@@ -1,5 +1,4 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import { motion } from 'framer-motion';
 import React, { memo } from 'react';
 import { cn } from '@/utils';
 
@@ -34,30 +33,10 @@ interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement>, VariantProps
 
 const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
 	({ className, variant, size, children, animated = false, style, ...props }, ref) => {
-		if (animated) {
-			// motion.span can't take every span prop, but `hidden` and `data-*` must pass through
-			// (fitTags toggles them on project tags).
-			const passthrough = Object.fromEntries(
-				Object.entries(props).filter(([key]) => key === 'hidden' || key.startsWith('data-')),
-			);
-			return (
-				<motion.span
-					ref={ref}
-					{...passthrough}
-					className={cn(badgeVariants({ variant, size, className }))}
-					initial={{ opacity: 0, scale: 0.8 }}
-					animate={{ opacity: 1, scale: 1 }}
-					whileHover={{ scale: 1.05 }}
-					transition={{ duration: 0.2 }}
-					style={style}
-				>
-					{children}
-				</motion.span>
-			);
-		}
-
 		return (
-			<span ref={ref} className={cn(badgeVariants({ variant, size, className }))} style={style} {...props}>
+			<span ref={ref} className={cn(badgeVariants({ variant, size, className }), animated && 'enter transition-transform duration-200 hover:scale-105')}
+				style={style}
+				{...props}>
 				{children}
 			</span>
 		);
