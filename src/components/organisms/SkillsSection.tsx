@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React, { memo, useCallback, useMemo, useState } from 'react';
+import React, { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { GlassLight } from '@/components/atoms/GlassLight';
 import { Icon } from '@/components/atoms/Icon';
 import { enter, io } from '@/components/atoms/RevealOnScroll';
@@ -43,6 +43,9 @@ const SkillsSection: React.FC = () => {
 	const t = useTranslations('skills');
 	const [activeCategory, setActiveCategory] = useState<string>('featured');
 	const [clicked, setClicked] = useState(false);
+	// Wrapper height before a filter change, so the blocks below glide instead of jumping.
+	const wrap = useRef<HTMLDivElement>(null);
+	const glideFrom = useRef<number | null>(null);
 
 	const getCategoryLabel = useCallback(
 		(category: string): string => {
@@ -68,8 +71,32 @@ const SkillsSection: React.FC = () => {
 
 	const handleCategoryChange = useCallback((category: string) => {
 		setClicked(true);
+		const el = wrap.current;
+		if (el) {
+			glideFrom.current = el.offsetHeight;
+			el.style.height = `${el.offsetHeight}px`;
+			el.style.overflow = 'hidden';
+		}
 		setActiveCategory(category);
 	}, []);
+
+	// After the new grid renders: animate the wrapper from the old height to the grid's own.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: runs on each filter change
+	useLayoutEffect(() => {
+		const el = wrap.current;
+		const grid = el?.firstElementChild as HTMLElement | null;
+		if (!el || !grid || glideFrom.current === null) return;
+		glideFrom.current = null;
+		void el.offsetHeight; // flush the start height so the transition runs
+		el.style.transition = 'height 0.25s ease-out';
+		el.style.height = `${grid.offsetHeight}px`;
+		const t = setTimeout(() => {
+			el.style.removeProperty('height');
+			el.style.removeProperty('overflow');
+			el.style.removeProperty('transition');
+		}, 260);
+		return () => clearTimeout(t);
+	}, [activeCategory]);
 
 	return (
 		<section id="skills" className="py-20 relative">
@@ -100,6 +127,7 @@ const SkillsSection: React.FC = () => {
 				</div>
 
 				{/* Keyed by filter: changing it re-creates the grid so its entrance animation replays. */}
+				<div ref={wrap}>
 				<div
 					key={activeCategory}
 					className="enter grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
@@ -110,6 +138,7 @@ const SkillsSection: React.FC = () => {
 					{filteredSkills.map((skill) => (
 						<SkillCard key={`${activeCategory}-${skill.id}`} skill={skill} shown={clicked} />
 					))}
+				</div>
 				</div>
 
 				<div className="io mt-20 grid grid-cols-1 md:grid-cols-2 gap-8" style={io(0, 30)}>
