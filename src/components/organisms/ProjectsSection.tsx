@@ -9,6 +9,8 @@ import { ProjectCard } from '@/components/molecules/ProjectCard';
 import { personalInfo, projects } from '@/data/portfolio';
 import { fitTags } from '@/utils/fitTags';
 
+const CARD_IO = { '--io-y': '50px', '--io-dur': '0.4s' } as React.CSSProperties;
+
 const ProjectsSection: React.FC = () => {
 	const t = useTranslations('projects');
 	const featuredProjects = useMemo(() => projects.filter((project) => project.featured), []);
@@ -49,8 +51,11 @@ const ProjectsSection: React.FC = () => {
 					</div>
 				</div>
 
-				<div className="io mb-16" style={io(200, 50)}>
-					<div className="flex items-center gap-4 mb-8">
+				{/* Only the headings and cards reveal, never their whole block: a revealing block would
+				    delay its cards until both animations end. `.io-batch` staggers cards that enter
+				    together instead of by list position. */}
+				<div className="mb-16">
+					<div className="io flex items-center gap-4 mb-8" style={io(0, 50)}>
 						<div className="spin-2s">
 							<Icon name="star" size={24} className="text-yellow-400" />
 						</div>
@@ -61,15 +66,15 @@ const ProjectsSection: React.FC = () => {
 
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 						{featuredProjects.map((project, index) => (
-							<div key={project.id} className="io" style={io(index * 200, 50)}>
+							<div key={project.id} className="io io-batch" style={CARD_IO}>
 								<ProjectCard project={project} index={index} className="lg:col-span-1" />
 							</div>
 						))}
 					</div>
 				</div>
 
-				<div className="io mb-12" style={io(400, 50)}>
-					<div className="flex items-center justify-between mb-8">
+				<div className="mb-12">
+					<div className="io flex items-center justify-between mb-8" style={io(0, 50)}>
 						<div className="flex items-center gap-4">
 							<div className="pulse-tilt">
 								<Icon name="code" size={24} className="text-blue-400" />
@@ -96,8 +101,8 @@ const ProjectsSection: React.FC = () => {
 						{projects.map((project, index) => (
 							<div
 								key={project.id}
-								className="io transition-transform duration-300 hover:-translate-y-2.5"
-								style={io(index * 100, 50)}
+								className="io io-batch transition-transform duration-300 hover:-translate-y-2.5"
+								style={CARD_IO}
 							>
 								<ProjectCard project={project} index={index} />
 							</div>
