@@ -1,6 +1,5 @@
 'use client';
 
-import { AnimatePresence, motion } from 'framer-motion';
 import { Globe } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -51,51 +50,43 @@ export const LanguageSwitcher = () => {
 
 	return (
 		<div className="relative" data-language-switcher>
-			<motion.button
+			<button
 				type="button"
 				onClick={() => setIsOpen(!isOpen)}
-				whileHover={{ scale: 1.05 }}
-				whileTap={{ scale: 0.95 }}
-				className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white/90 hover:text-white bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-lg border border-white/10 transition-all duration-200"
+				className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white/90 hover:text-white bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-lg border border-white/10 transition-all duration-200 hover:scale-105 active:scale-95"
 				aria-label={t('selectLanguage')}
 			>
 				<Globe className="w-4 h-4" />
 				<span className="uppercase">{locale}</span>
-			</motion.button>
+			</button>
 
-			<AnimatePresence>
-				{isOpen && (
-					<motion.div
-						initial={{ opacity: 0, y: -10, scale: 0.95 }}
-						animate={{ opacity: 1, y: 0, scale: 1 }}
-						exit={{ opacity: 0, y: -10, scale: 0.95 }}
-						transition={{ duration: 0.2, ease: 'easeOut' }}
-						className="absolute right-0 mt-2 w-52 z-50 bg-gray-900/95 backdrop-blur-md rounded-lg border border-white/10 shadow-xl overflow-hidden"
+			{/* Always rendered; open/closed is a CSS state (no exit animation, as in Rust). */}
+			<div
+				className={`absolute right-0 mt-2 w-52 z-50 bg-gray-900/95 backdrop-blur-md rounded-lg border border-white/10 shadow-xl overflow-hidden origin-top transition-all duration-200 ease-out ${
+					isOpen
+						? 'opacity-100 translate-y-0 scale-100'
+						: 'pointer-events-none invisible opacity-0 -translate-y-2.5 scale-95'
+				}`}
+			>
+				{(Object.keys(localeNames) as Locale[]).map((loc, index) => (
+					<button
+						key={loc}
+						type="button"
+						onClick={() => handleLocaleChange(loc)}
+						className={`w-full px-5 py-3 text-left text-sm transition-all duration-200 rounded-md ${
+							locale === loc
+								? 'bg-blue-600/20 text-blue-400 font-semibold'
+								: 'text-white/80 hover:text-white hover:bg-white/5'
+						} ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2.5'}`}
+						style={{ transitionDelay: `${index * 50}ms` }}
 					>
-						{(Object.keys(localeNames) as Locale[]).map((loc, index) => (
-							<motion.button
-								key={loc}
-								type="button"
-								initial={{ opacity: 0, x: -10 }}
-								animate={{ opacity: 1, x: 0 }}
-								transition={{ delay: index * 0.05, duration: 0.2 }}
-								whileHover={{ backgroundColor: 'rgba(255, 255, 255, 0.05)' }}
-								onClick={() => handleLocaleChange(loc)}
-								className={`w-full px-5 py-3 text-left text-sm transition-colors duration-150 rounded-md ${
-									locale === loc
-										? 'bg-blue-600/20 text-blue-400 font-semibold'
-										: 'text-white/80 hover:text-white'
-								}`}
-							>
-								<div className="flex items-center justify-between">
-									<span>{localeNames[loc]}</span>
-									<span className="text-xs uppercase opacity-60">{loc}</span>
-								</div>
-							</motion.button>
-						))}
-					</motion.div>
-				)}
-			</AnimatePresence>
+						<div className="flex items-center justify-between">
+							<span>{localeNames[loc]}</span>
+							<span className="text-xs uppercase opacity-60">{loc}</span>
+						</div>
+					</button>
+				))}
+			</div>
 		</div>
 	);
 };

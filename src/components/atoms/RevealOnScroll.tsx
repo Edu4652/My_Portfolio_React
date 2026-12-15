@@ -46,3 +46,7 @@ export function RevealOnScroll() {
 
 // Style for `.io`: entrance delay and vertical offset.
 export const io = (delay: number, y: number) => ({ '--io-delay': `${delay}ms`, '--io-y': `${y}px` }) as React.CSSProperties;
+
+// Style for `.enter` (CSS keyframes on mount): delay, vertical offset and start scale.
+export const enter = (delay: number, y: number, scale: number) =>
+	({ '--enter-delay': `${delay}ms`, '--enter-y': `${y}px`, '--enter-scale': scale }) as React.CSSProperties;

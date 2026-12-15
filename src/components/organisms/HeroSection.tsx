@@ -9,11 +9,8 @@ import { Button } from '@/components/atoms/Button';
 import FluidSimulation from '@/components/atoms/FluidSimulation';
 import { Icon } from '@/components/atoms/Icon';
 import { Magnetic } from '@/components/atoms/Magnetic';
+import { enter } from '@/components/atoms/RevealOnScroll';
 import { personalInfo } from '@/data/portfolio';
-
-// Entrance timing for `.enter` (CSS keyframes), as in the Rust version.
-const enter = (delay: number, y: number, scale: number) =>
-	({ '--enter-delay': `${delay}ms`, '--enter-y': `${y}px`, '--enter-scale': scale }) as React.CSSProperties;
 
 // Rotating shapes, fixed to the viewport.
 const SHAPES = [

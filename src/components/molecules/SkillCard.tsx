@@ -1,8 +1,7 @@
 'use client';
 
-import { motion, useAnimation, useInView } from 'framer-motion';
 import { useTranslations } from 'next-intl';
-import React, { memo, useEffect, useRef } from 'react';
+import React, { memo } from 'react';
 import { Badge } from '@/components/atoms/Badge';
 import { GlassLight } from '@/components/atoms/GlassLight';
 import { Icon, type IconName } from '@/components/atoms/Icon';
@@ -11,7 +10,6 @@ import { cn } from '@/utils';
 
 interface SkillCardProps {
 	readonly skill: Skill;
-	readonly index?: number;
 	readonly className?: string;
 }
 
@@ -42,21 +40,12 @@ const CATEGORY_COLORS: Record<SkillCategory, string> = {
 	[SkillCategory.Tools]: 'from-yellow-500 to-orange-500',
 };
 
-const SkillCard: React.FC<SkillCardProps> = ({ skill, index = 0, className }) => {
+// Scale-in on scroll; `.io-batch` staggers cards entering together (see RevealOnScroll).
+const SKILL_IO = { '--io-y': '0px', '--io-scale': 0.9, '--io-dur': '0.4s' } as React.CSSProperties;
+
+const SkillCard: React.FC<SkillCardProps> = ({ skill, className }) => {
 	const tCategories = useTranslations('skills.categories');
 	const tItems = useTranslations('skills.items');
-	const controls = useAnimation();
-	const ref = useRef(null);
-	const isInView = useInView(ref, { once: false, amount: 0.1, margin: '0px 0px 200px 0px' });
-
-	useEffect(() => {
-		if (isInView) {
-			controls.start({ opacity: 1, scale: 1 });
-		} else {
-			controls.start({ opacity: 0, scale: 0.9 });
-		}
-	}, [isInView, controls]);
-
 	const getCategoryLabel = (category: SkillCategory): string => {
 		return tCategories(category);
 	};
@@ -67,18 +56,14 @@ const SkillCard: React.FC<SkillCardProps> = ({ skill, index = 0, className }) =>
 	};
 
 	return (
-		<motion.div
-			ref={ref}
-			initial={{ opacity: 0, scale: 0.9 }}
-			animate={controls}
-			transition={{ duration: 0.4, delay: index * 0.1 }}
-			whileHover={{ y: -5, transition: { duration: 0, ease: 'easeOut', delay: 0 } }}
+		<div
 			className={cn(
-				'glass group nest nest-pad relative border backdrop-blur-sm',
-				'hover:shadow-lg hover:scale-[1.02] transition-all duration-150 ease-out',
+				'io io-early io-batch glass group nest nest-pad relative border backdrop-blur-sm',
+				'hover:shadow-lg hover:scale-[1.02] hover:-translate-y-[5px] transition-all duration-150 ease-out',
 				CATEGORY_STYLES[skill.category],
 				className,
 			)}
+			style={SKILL_IO}
 		>
 			<div className="flex items-center gap-3 mb-4">
 				{skill.icon && (
@@ -104,7 +89,7 @@ const SkillCard: React.FC<SkillCardProps> = ({ skill, index = 0, className }) =>
 
 			<div className="absolute inset-0 bg-gradient-to-r from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-[inherit] pointer-events-none" />
 			<GlassLight />
-		</motion.div>
+		</div>
 	);
 };
 

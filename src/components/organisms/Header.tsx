@@ -1,8 +1,7 @@
 'use client';
 
-import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import React, { memo, useEffect, useRef } from 'react';
 import { LanguageSwitcher } from '@/components/atoms';
 import { personalInfo } from '@/data/portfolio';
@@ -76,25 +75,19 @@ interface NavigationItemProps {
 }
 
 const NavigationItem = memo<NavigationItemProps>(({ label, isActive, onClick }) => (
-	<motion.button
+	<button
+		type="button"
 		onClick={onClick}
 		className={cn(
-			'text-sm font-medium transition-colors duration-200 relative',
+			'text-sm font-medium transition duration-200 relative hover:-translate-y-0.5',
 			// Invisible hit area around the label that covers the gap between links.
 			"before:absolute before:-inset-x-4 before:-inset-y-3 before:content-['']",
 			isActive ? 'text-blue-400' : 'text-gray-300 hover:text-white',
 		)}
-		whileHover={{ y: -2 }}
 		aria-current={isActive ? 'page' : undefined}
 	>
 		{label}
-		{isActive && (
-			<motion.div
-				layoutId="activeIndicator"
-				className="absolute -bottom-1 left-0 right-0 h-0.5 bg-blue-400 rounded-full"
-			/>
-		)}
-	</motion.button>
+	</button>
 ));
 
 NavigationItem.displayName = 'NavigationItem';
@@ -106,17 +99,17 @@ interface MobileNavigationItemProps {
 }
 
 const MobileNavigationItem = memo<MobileNavigationItemProps>(({ label, isActive, onClick }) => (
-	<motion.button
+	<button
+		type="button"
 		onClick={onClick}
 		className={cn(
-			'block w-full text-left py-2 text-sm font-medium transition-colors',
+			'block w-full text-left py-2 text-sm font-medium transition hover:translate-x-2.5',
 			isActive ? 'text-blue-400' : 'text-gray-300 hover:text-white',
 		)}
-		whileHover={{ x: 10 }}
 		aria-current={isActive ? 'page' : undefined}
 	>
 		{label}
-	</motion.button>
+	</button>
 ));
 
 MobileNavigationItem.displayName = 'MobileNavigationItem';
@@ -125,7 +118,10 @@ const Header: React.FC = () => {
 	const t = useTranslations('nav');
 	const isScrolled = useScrollEffect({ threshold: 50 });
 	const [isMobileMenuOpen, toggleMobileMenu, setIsMobileMenuOpen] = useToggle(false);
-	const headerRef = useRef<HTMLDivElement>(null);
+	const headerRef = useRef<HTMLElement>(null);
+	const navRef = useRef<HTMLElement>(null);
+	const indicatorRef = useRef<HTMLDivElement>(null);
+	const locale = useLocale();
 
 	const navigationItems = [
 		{ id: 'home', label: t('home'), href: '#home' },
@@ -161,6 +157,26 @@ const Header: React.FC = () => {
 		};
 	}, [isMobileMenuOpen, setIsMobileMenuOpen]);
 
+	// Sliding indicator under the active section: placed one frame after the section,
+	// locale (label widths) or layout changes, never per scroll event.
+	useEffect(() => {
+		const place = () =>
+			requestAnimationFrame(() => {
+				const i = Math.max(sectionIds.indexOf(activeSection), 0);
+				const button = navRef.current?.querySelectorAll('button')[i];
+				const line = indicatorRef.current;
+				if (button && line) line.setAttribute('style', `left:${button.offsetLeft}px;width:${button.offsetWidth}px`);
+			});
+		const frame = place();
+		addEventListener('resize', place);
+		document.fonts?.ready.then(place);
+		return () => {
+			cancelAnimationFrame(frame);
+			removeEventListener('resize', place);
+		};
+		// sectionIds is rebuilt each render but its contents never change.
+	}, [activeSection, locale]);
+
 	const handleDesktopNavigationClick = (sectionId: string) => {
 		scrollToSection(sectionId);
 	};
@@ -173,14 +189,8 @@ const Header: React.FC = () => {
 	};
 
 	return (
-		<motion.header
-			ref={headerRef}
-			initial={{ y: -100 }}
-			animate={{ y: 0 }}
-			transition={{ duration: 0.5 }}
-			className="fixed top-0 left-0 right-0 z-50"
-			role="banner"
-		>
+		// biome-ignore lint/a11y: explicit banner role kept from the original markup
+		<header ref={headerRef} className="header-in fixed top-0 left-0 right-0 z-50" role="banner">
 			<div
 				className={cn(
 					'relative z-10 w-full transition-all duration-300',
@@ -191,10 +201,7 @@ const Header: React.FC = () => {
 			>
 				<div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-4">
 					<div className="flex items-center justify-between">
-						<motion.div
-							whileHover={{ scale: 1.05 }}
-							className="text-2xl font-bold text-white w-[62.54px] flex items-center justify-center"
-						>
+						<div className="text-2xl font-bold text-white w-[62.54px] flex items-center justify-center transition-transform hover:scale-105">
 							<Link
 								href="#home"
 								onClick={() => handleDesktopNavigationClick('home')}
@@ -202,9 +209,9 @@ const Header: React.FC = () => {
 							>
 								<NavigationLogo />
 							</Link>
-						</motion.div>
+						</div>
 
-						<nav className="hidden md:flex items-center gap-8" aria-label="Navegación principal">
+						<nav ref={navRef} className="relative hidden md:flex items-center gap-8" aria-label="Navegación principal">
 							{navigationItems.map((item) => (
 								<NavigationItem
 									key={item.id}
@@ -213,6 +220,10 @@ const Header: React.FC = () => {
 									onClick={() => handleDesktopNavigationClick(item.id)}
 								/>
 							))}
+							<div
+								ref={indicatorRef}
+								className="pointer-events-none absolute -bottom-1 h-0.5 bg-blue-400 rounded-full transition-all duration-300"
+							/>
 						</nav>
 
 						<div className="hidden md:flex items-center gap-4">
@@ -221,65 +232,61 @@ const Header: React.FC = () => {
 
 						<div className="md:hidden flex items-center gap-2">
 							<LanguageSwitcher />
-							<motion.button
-								whileTap={{ scale: 0.95 }}
+							<button
+								type="button"
 								onClick={toggleMobileMenu}
-								className="p-2 text-white relative w-10 h-10 flex flex-col items-center justify-center gap-1.5"
+								className="p-2 text-white relative w-10 h-10 flex flex-col items-center justify-center gap-1.5 active:scale-95"
 								aria-label={isMobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
 								aria-expanded={isMobileMenuOpen}
 							>
-								<motion.span
-									animate={
-										isMobileMenuOpen
-											? { rotate: 45, y: 8, backgroundColor: '#fff' }
-											: { rotate: 0, y: 0, backgroundColor: '#fff' }
-									}
-									transition={{ duration: 0.3, ease: 'easeInOut' }}
-									className="w-6 h-0.5 rounded-full"
+								<span
+									className={cn(
+										'w-6 h-0.5 bg-white rounded-full transition-transform duration-300 ease-in-out',
+										isMobileMenuOpen && 'translate-y-2 rotate-45',
+									)}
 								/>
-								<motion.span
-									animate={isMobileMenuOpen ? { opacity: 0, x: -20 } : { opacity: 1, x: 0 }}
-									transition={{ duration: 0.3, ease: 'easeInOut' }}
-									className="w-6 h-0.5 bg-white rounded-full"
+								<span
+									className={cn(
+										'w-6 h-0.5 bg-white rounded-full transition-all duration-300 ease-in-out',
+										isMobileMenuOpen && 'opacity-0 -translate-x-5',
+									)}
 								/>
-								<motion.span
-									animate={
-										isMobileMenuOpen
-											? { rotate: -45, y: -8, backgroundColor: '#fff' }
-											: { rotate: 0, y: 0, backgroundColor: '#fff' }
-									}
-									transition={{ duration: 0.3, ease: 'easeInOut' }}
-									className="w-6 h-0.5 rounded-full"
+								<span
+									className={cn(
+										'w-6 h-0.5 bg-white rounded-full transition-transform duration-300 ease-in-out',
+										isMobileMenuOpen && '-translate-y-2 -rotate-45',
+									)}
 								/>
-							</motion.button>
+							</button>
 						</div>
 					</div>
 				</div>
 			</div>
 
-			<AnimatePresence>
-				{isMobileMenuOpen && (
-					<motion.div
-						initial={{ height: 0, backgroundColor: 'rgba(0, 0, 0, 0)' }}
-						animate={{ height: 'auto', backgroundColor: 'rgba(0, 0, 0, 0.7)' }}
-						exit={{ height: 0, backgroundColor: 'rgba(0, 0, 0, 0)' }}
-						transition={{ duration: 0.3 }}
-						className="md:hidden backdrop-blur-md border-t border-white/10 overflow-hidden"
-					>
-						<nav className="w-full max-w-7xl mx-auto px-4 py-4 space-y-4" aria-label="Navegación móvil">
-							{navigationItems.map((item) => (
-								<MobileNavigationItem
-									key={item.id}
-									label={item.label}
-									isActive={activeSection === item.id}
-									onClick={() => handleMobileNavigationClick(item.id)}
-								/>
-							))}
-						</nav>
-					</motion.div>
+			{/* Mobile menu: animates height 0 → auto via grid-rows, without measuring in JS. */}
+			<div
+				className={cn(
+					'md:hidden grid transition-all duration-300',
+					isMobileMenuOpen
+						? 'grid-rows-[1fr] bg-black/70 backdrop-blur-md border-t border-white/10'
+						: // Closed: no border or backdrop-filter, or a 1px blurred strip shows as a grey line.
+							'grid-rows-[0fr] invisible bg-black/0',
 				)}
-			</AnimatePresence>
-		</motion.header>
+			>
+				<div className="overflow-hidden">
+					<nav className="w-full max-w-7xl mx-auto px-4 py-4 space-y-4" aria-label="Navegación móvil">
+						{navigationItems.map((item) => (
+							<MobileNavigationItem
+								key={item.id}
+								label={item.label}
+								isActive={activeSection === item.id}
+								onClick={() => handleMobileNavigationClick(item.id)}
+							/>
+						))}
+					</nav>
+				</div>
+			</div>
+		</header>
 	);
 };
 

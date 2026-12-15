@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -8,6 +7,7 @@ import React, { memo } from 'react';
 import { Badge } from '@/components/atoms/Badge';
 import { GlassLight } from '@/components/atoms/GlassLight';
 import { Icon } from '@/components/atoms/Icon';
+import { enter } from '@/components/atoms/RevealOnScroll';
 import { Project } from '@/types';
 import { cn } from '@/utils';
 
@@ -31,15 +31,13 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index = 0, className
 		return tItems(`${key}.description`);
 	};
 	return (
-		<motion.div
-			initial={{ opacity: 0, y: 20 }}
-			animate={{ opacity: 1, y: 0 }}
-			transition={{ duration: 0.5, delay: index * 0.1 }}
+		<div
 			className={cn(
-				'glass group nest relative flex h-full flex-col overflow-hidden bg-white/5 backdrop-blur-sm border border-white/10',
+				'enter glass group nest relative flex h-full flex-col overflow-hidden bg-white/5 backdrop-blur-sm border border-white/10',
 				'hover:bg-white/10 hover:border-white/20 transition-all duration-300',
 				className,
 			)}
+			style={enter(index * 100, 20, 1)}
 		>
 			<div className="glass-top relative h-48 shrink-0 overflow-hidden">
 				<Image
@@ -52,7 +50,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index = 0, className
 
 				{project.featured && (
 					<div className="absolute top-4 left-4">
-						<Badge variant="purple" animated>
+						<Badge variant="purple" animated style={enter(0, 0, 0.8)}>
 							<Icon name="star" size={12} className="mr-1" />
 							{t('featured')}
 						</Badge>
@@ -77,8 +75,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index = 0, className
 							variant="glass"
 							size="sm"
 							animated
-							style={{ animationDelay: `${Math.min(techIndex, 3) * 0.1}s` }}
-							{...(techIndex >= 4 ? { hidden: true, 'data-extra': '' } : {})}
+							{...(techIndex < 4 ? { style: enter(techIndex * 100, 0, 0.8) } : { hidden: true, 'data-extra': '' })}
 						>
 							{tech}
 						</Badge>
@@ -119,7 +116,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index = 0, className
 
 			<div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 			<GlassLight />
-		</motion.div>
+		</div>
 	);
 };
 

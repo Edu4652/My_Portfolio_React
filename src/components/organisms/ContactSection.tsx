@@ -1,17 +1,16 @@
 'use client';
 
-import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import React, { memo, useCallback, useEffect } from 'react';
 import { Button } from '@/components/atoms/Button';
 import { GlassLight } from '@/components/atoms/GlassLight';
 import { Icon, IconName } from '@/components/atoms/Icon';
+import { io } from '@/components/atoms/RevealOnScroll';
 import { personalInfo } from '@/data/portfolio';
 import { useFormSubmit } from '@/hooks';
 import { env } from '@/lib/env';
 import { initEmailJS, sendEmail } from '@/services/email.service';
 import { ContactFormData } from '@/types';
-import { createSlideUpVariant } from '@/utils/animation';
 
 interface ContactInfoItemProps {
 	readonly icon: IconName;
@@ -23,14 +22,13 @@ interface ContactInfoItemProps {
 }
 
 const ContactInfoItem = memo<ContactInfoItemProps>(({ icon, title, content, href, bgColor, iconColor }) => {
-	const Component = href ? motion.a : motion.div;
+	const Component = href ? 'a' : 'div';
 	const props = href ? { href, target: '_blank', rel: 'noopener noreferrer' } : {};
 
 	return (
 		<Component
 			{...props}
-			whileHover={{ x: 10 }}
-			className="flex items-center gap-4 p-4 bg-black/30 rounded-lg hover:bg-black/40 transition-all border border-white/10"
+			className="flex items-center gap-4 p-4 bg-black/30 rounded-lg hover:bg-black/40 transition-all border border-white/10 hover:translate-x-2.5"
 		>
 			<div className={`w-12 h-12 ${bgColor} rounded-lg flex items-center justify-center`}>
 				<Icon name={icon} size={24} className={iconColor} />
@@ -52,20 +50,23 @@ interface SocialLinkProps {
 }
 
 const SocialLink = memo<SocialLinkProps>(({ href, icon, label }) => (
-	<motion.a
+	<a
 		href={href}
 		target="_blank"
 		rel="noopener noreferrer"
-		whileHover={{ scale: 1.1, y: -5 }}
-		whileTap={{ scale: 0.95 }}
-		className="w-12 h-12 bg-black/30 rounded-lg flex items-center justify-center hover:bg-black/40 transition-all border border-white/10"
+		className="w-12 h-12 bg-black/30 rounded-lg flex items-center justify-center hover:bg-black/40 transition-all border border-white/10 hover:scale-110 hover:-translate-y-[5px] active:scale-95"
 		aria-label={label}
 	>
 		<Icon name={icon} size={24} />
-	</motion.a>
+	</a>
 ));
 
 SocialLink.displayName = 'SocialLink';
+
+// Form and details slide in from opposite sides; overlays fade in (no exit animation).
+const FORM_IO = { '--io-x': '-30px', '--io-y': '0px' } as React.CSSProperties;
+const INFO_IO = { '--io-x': '30px', '--io-y': '0px' } as React.CSSProperties;
+const OVERLAY_ENTER = { '--enter-y': '0px', '--enter-dur': '0.3s' } as React.CSSProperties;
 
 const ContactSection: React.FC = () => {
 	const t = useTranslations('contact');
@@ -135,26 +136,19 @@ const ContactSection: React.FC = () => {
 	return (
 		<section id="contact" className="py-20 relative mb-20">
 			<div className="container mx-auto px-4 relative z-10 mt-10">
-				<motion.div
-					variants={createSlideUpVariant()}
-					initial="hidden"
-					whileInView="visible"
-					className="text-center mb-16 max-w-3xl mx-auto"
-				>
+				<div className="io text-center mb-16 max-w-3xl mx-auto" style={io(0, 30)}>
 					<h2 className="text-4xl md:text-5xl font-bold mb-6 drop-shadow-lg">
 						<span className="bg-gradient-to-r from-pink-300 via-rose-300 to-pink-400 bg-clip-text text-transparent [text-shadow:none]">
 							{t('title')}
 						</span>
 					</h2>
 					<p className="text-lg text-gray-500 leading-relaxed">{t('description')}</p>
-				</motion.div>
+				</div>
 
 				<div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
-					<motion.div
-						initial={{ opacity: 0, x: -30 }}
-						whileInView={{ opacity: 1, x: 0 }}
-						transition={{ duration: 0.6 }}
-						className="glass nest nest-pad bg-black/35 backdrop-blur-md border border-white/20 relative"
+					<div
+						className="io glass nest nest-pad bg-black/35 backdrop-blur-md border border-white/20 relative"
+						style={FORM_IO}
 					>
 						{(isSubmitting || status.type) && (
 							<div className="absolute inset-0 bg-black/20 rounded-[inherit] z-10" />
@@ -252,74 +246,38 @@ const ContactSection: React.FC = () => {
 						</form>
 						<GlassLight />
 
-						<AnimatePresence>
-							{isSubmitting && (
-								<motion.div
-									initial={{ opacity: 0 }}
-									animate={{ opacity: 1 }}
-									exit={{ opacity: 0 }}
-									className="absolute inset-0 flex items-center justify-center z-20"
-								>
-									<motion.div
-										animate={{
-											scale: [1, 1.1, 1],
-											opacity: [0.5, 1, 0.5],
-										}}
-										transition={{
-											duration: 1.5,
-											repeat: Infinity,
-											ease: 'easeInOut',
-										}}
-										className="w-16 h-16 border-4 border-white/40 rounded-full"
-									/>
-								</motion.div>
-							)}
+						{isSubmitting && (
+							<div className="enter absolute inset-0 flex items-center justify-center z-20" style={OVERLAY_ENTER}>
+								<div className="pulse-ring w-16 h-16 border-4 border-white/40 rounded-full" />
+							</div>
+						)}
 
-							{status.type && (
-								<motion.div
-									initial={{ opacity: 0 }}
-									animate={{ opacity: 1 }}
-									exit={{ opacity: 0 }}
-									transition={{ duration: 0.3 }}
-									className="absolute inset-0 flex items-center justify-center z-20 p-8"
+						{status.type && (
+							<div className="enter absolute inset-0 flex items-center justify-center z-20 p-8" style={OVERLAY_ENTER}>
+								<div
+									className={`pop-in p-6 nested text-center shadow-2xl max-w-md ${
+										status.type === 'success'
+											? 'bg-green-500/90 text-white border-2 border-green-400'
+											: 'bg-red-500/90 text-white border-2 border-red-400'
+									}`}
+									role="alert"
 								>
-									<motion.div
-										initial={{ scale: 0.7, opacity: 0 }}
-										animate={{ scale: 1, opacity: 1 }}
-										exit={{ scale: 0.7, opacity: 0 }}
-										transition={{
-											duration: 0.4,
-											ease: [0.34, 1.56, 0.64, 1],
-										}}
-										className={`p-6 nested text-center shadow-2xl max-w-md ${
-											status.type === 'success'
-												? 'bg-green-500/90 text-white border-2 border-green-400'
-												: 'bg-red-500/90 text-white border-2 border-red-400'
-										}`}
-										role="alert"
-									>
-										<p className="text-lg font-semibold">{status.message}</p>
-										{status.type === 'error' && contactEmail && (
-											// mailto fallback so the message isn't lost when EmailJS fails.
-											<a
-												className="mt-2 block underline"
-												href={`mailto:${contactEmail}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(`${formData.name}\n${formData.email}\n\n${formData.message}`)}`}
-											>
-												{contactEmail}
-											</a>
-										)}
-									</motion.div>
-								</motion.div>
-							)}
-						</AnimatePresence>
-					</motion.div>
+									<p className="text-lg font-semibold">{status.message}</p>
+									{status.type === 'error' && contactEmail && (
+										// mailto fallback so the message isn't lost when EmailJS fails.
+										<a
+											className="mt-2 block underline"
+											href={`mailto:${contactEmail}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(`${formData.name}\n${formData.email}\n\n${formData.message}`)}`}
+										>
+											{contactEmail}
+										</a>
+									)}
+								</div>
+							</div>
+						)}
+					</div>
 
-					<motion.div
-						initial={{ opacity: 0, x: 30 }}
-						whileInView={{ opacity: 1, x: 0 }}
-						transition={{ duration: 0.6 }}
-						className="space-y-8"
-					>
+					<div className="io space-y-8" style={INFO_IO}>
 						<div>
 							<h3 className="text-2xl font-bold text-white mb-4">{t('info.title')}</h3>
 							<p className="text-gray-500 leading-relaxed mb-6">{t('info.subtitle')}</p>
@@ -350,7 +308,7 @@ const ContactSection: React.FC = () => {
 								<SocialLink href={personalInfo.linkedin} icon="linkedin" label="LinkedIn" />
 							</div>
 						</div>
-					</motion.div>
+					</div>
 				</div>
 			</div>
 		</section>
