@@ -42,6 +42,7 @@ CategoryButton.displayName = 'CategoryButton';
 const SkillsSection: React.FC = () => {
 	const t = useTranslations('skills');
 	const [activeCategory, setActiveCategory] = useState<string>('featured');
+	const [clicked, setClicked] = useState(false);
 
 	const getCategoryLabel = useCallback(
 		(category: string): string => {
@@ -66,6 +67,7 @@ const SkillsSection: React.FC = () => {
 	}, [activeCategory]);
 
 	const handleCategoryChange = useCallback((category: string) => {
+		setClicked(true);
 		setActiveCategory(category);
 	}, []);
 
@@ -105,7 +107,7 @@ const SkillsSection: React.FC = () => {
 					role="tabpanel"
 				>
 					{filteredSkills.map((skill) => (
-						<SkillCard key={`${activeCategory}-${skill.id}`} skill={skill} />
+						<SkillCard key={`${activeCategory}-${skill.id}`} skill={skill} shown={clicked} />
 					))}
 				</div>
 

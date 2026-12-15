@@ -9,6 +9,7 @@ import { Skill, SkillCategory } from '@/types';
 import { cn } from '@/utils';
 
 interface SkillCardProps {
+	readonly shown?: boolean;
 	readonly skill: Skill;
 	readonly className?: string;
 }
@@ -43,7 +44,7 @@ const CATEGORY_COLORS: Record<SkillCategory, string> = {
 // Scale-in on scroll; `.io-batch` staggers cards entering together (see RevealOnScroll).
 const SKILL_IO = { '--io-y': '0px', '--io-scale': 0.9, '--io-dur': '0.4s' } as React.CSSProperties;
 
-const SkillCard: React.FC<SkillCardProps> = ({ skill, className }) => {
+const SkillCard: React.FC<SkillCardProps> = ({ skill, className, shown = false }) => {
 	const tCategories = useTranslations('skills.categories');
 	const tItems = useTranslations('skills.items');
 	const getCategoryLabel = (category: SkillCategory): string => {
@@ -58,7 +59,10 @@ const SkillCard: React.FC<SkillCardProps> = ({ skill, className }) => {
 	return (
 		<div
 			className={cn(
-				'io io-early io-batch glass group nest nest-pad relative border backdrop-blur-sm',
+				// Cards created by a filter click are already on screen: the panel's fade is enough,
+				// and waiting for the scroll reveal made them blink out and back in.
+				shown ? 'io in' : 'io io-early io-batch',
+				'glass group nest nest-pad relative border backdrop-blur-sm',
 				'hover:shadow-lg hover:scale-[1.02] hover:-translate-y-[5px] transition-all duration-150 ease-out',
 				CATEGORY_STYLES[skill.category],
 				className,
