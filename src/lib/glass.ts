@@ -25,6 +25,7 @@ uniform vec4 uRect;
 uniform float uRad;
 uniform float uAlpha;
 const float W = 12.0;
+const float SPREAD = 90.0; // how far off the edge the light source is pushed near it (px)
 
 float sdf(vec2 lp, vec2 b, float r) {
     vec2 q = abs(lp) - b + r;
@@ -58,12 +59,23 @@ void main() {
     vec2 toMouse = uMouse - p;
     float dist = length(toMouse);
     float att = 1.0 / (1.0 + (dist / 380.0) * (dist / 380.0));
-    float dm = sdf(uMouse - (uRect.xy + b), b, r);
+    vec2 mr = uMouse - (uRect.xy + b);
+    float dm = sdf(mr, b, r);
     float k = smoothstep(-48.0, 48.0, dm);
-    float along = dot(g, toMouse / max(dist, 1e-4));
+    // Near the edge the mouse sits in the bevel's plane, so light from it would graze the
+    // edge and leave a tiny spot. There the light comes from points pushed off the edge
+    // (outward for the outside lighting, inward for the inside), like a farther source.
+    vec2 e = vec2(1.0, 0.0);
+    vec2 nm = normalize(vec2(sdf(mr + e, b, r) - sdf(mr - e, b, r),
+                             sdf(mr + e.yx, b, r) - sdf(mr - e.yx, b, r)) + 1e-6);
+    float push = SPREAD * (1.0 - smoothstep(0.0, 48.0, abs(dm)));
+    vec2 toOut = toMouse + nm * push;
+    vec2 toIn = toMouse - nm * push;
+    float alongOut = dot(g, toOut / max(length(toOut), 1e-4));
+    float alongIn = dot(g, toIn / max(length(toIn), 1e-4));
     // Blend of the outside and inside lighting, renormalized so it doesn't halve where the
     // mouse crosses the edge (k = 0.5).
-    float facing = max(max(-along, 0.0) * (1.0 - k), max(along, 0.0) * k) / max(k, 1.0 - k);
+    float facing = max(max(-alongIn, 0.0) * (1.0 - k), max(alongOut, 0.0) * k) / max(k, 1.0 - k);
     float edge = smoothstep(1.6, 0.0, t) * (0.12 + 0.5 * facing) * att * (0.35 + 0.65 * k);
     float off = t - mix(0.55, 0.18, k) * W;
     float band = exp(-(off * off) / 8.0) * smoothstep(W, W - 3.0, t);
