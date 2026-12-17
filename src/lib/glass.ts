@@ -61,7 +61,9 @@ void main() {
     float dm = sdf(uMouse - (uRect.xy + b), b, r);
     float k = smoothstep(-48.0, 48.0, dm);
     float along = dot(g, toMouse / max(dist, 1e-4));
-    float facing = mix(max(-along, 0.0), max(along, 0.0), k);
+    // Blend of the outside and inside lighting, renormalized so it doesn't halve where the
+    // mouse crosses the edge (k = 0.5).
+    float facing = max(max(-along, 0.0) * (1.0 - k), max(along, 0.0) * k) / max(k, 1.0 - k);
     float edge = smoothstep(1.6, 0.0, t) * (0.12 + 0.5 * facing) * att * (0.35 + 0.65 * k);
     float off = t - mix(0.55, 0.18, k) * W;
     float band = exp(-(off * off) / 8.0) * smoothstep(W, W - 3.0, t);
