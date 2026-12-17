@@ -24,17 +24,12 @@ uniform float uN;
 uniform vec4 uRect;
 uniform float uRad;
 uniform float uAlpha;
+// Per card, from the mouse (lightInputs): k is 1 well outside the contour and 0 well
+// inside; the two light points are the mouse pushed off the edge, outward and inward.
+uniform float uK;
+uniform vec2 uLightOut;
+uniform vec2 uLightIn;
 const float W = 12.0;
-const float SPREAD = 90.0; // how far off the edge the light source is pushed near it (px)
-
-float sdf(vec2 lp, vec2 b, float r) {
-    vec2 q = abs(lp) - b + r;
-    if (q.x > 0.0 && q.y > 0.0) {
-        float c = uN == 2.0 ? length(q) : pow(pow(q.x, uN) + pow(q.y, uN), 1.0 / uN);
-        return c - r;
-    }
-    return max(q.x, q.y) - r;
-}
 
 void main() {
     vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
@@ -59,18 +54,9 @@ void main() {
     vec2 toMouse = uMouse - p;
     float dist = length(toMouse);
     float att = 1.0 / (1.0 + (dist / 380.0) * (dist / 380.0));
-    vec2 mr = uMouse - (uRect.xy + b);
-    float dm = sdf(mr, b, r);
-    float k = smoothstep(-48.0, 48.0, dm);
-    // Near the edge the mouse sits in the bevel's plane, so light from it would graze the
-    // edge and leave a tiny spot. There the light comes from points pushed off the edge
-    // (outward for the outside lighting, inward for the inside), like a farther source.
-    vec2 e = vec2(1.0, 0.0);
-    vec2 nm = normalize(vec2(sdf(mr + e, b, r) - sdf(mr - e, b, r),
-                             sdf(mr + e.yx, b, r) - sdf(mr - e.yx, b, r)) + 1e-6);
-    float push = SPREAD * (1.0 - smoothstep(0.0, 48.0, abs(dm)));
-    vec2 toOut = toMouse + nm * push;
-    vec2 toIn = toMouse - nm * push;
+    float k = uK;
+    vec2 toOut = uLightOut - p;
+    vec2 toIn = uLightIn - p;
     float alongOut = dot(g, toOut / max(length(toOut), 1e-4));
     float alongIn = dot(g, toIn / max(length(toIn), 1e-4));
     // Blend of the outside and inside lighting, renormalized so it doesn't halve where the
@@ -105,7 +91,7 @@ class GlassGl {
 		this.gl = gl;
 		this.program = program;
 		this.loc = Object.fromEntries(
-			['uRes', 'uDpr', 'uMouse', 'uN', 'uRect', 'uRad', 'uAlpha'].map((n) => [
+			['uRes', 'uDpr', 'uMouse', 'uN', 'uRect', 'uRad', 'uAlpha', 'uK', 'uLightOut', 'uLightIn'].map((n) => [
 				n,
 				gl.getUniformLocation(program, n),
 			]),
@@ -172,6 +158,10 @@ class GlassGl {
 		gl.uniform4f(loc.uRect, 0, 0, w, h);
 		gl.uniform1f(loc.uRad, radius);
 		gl.uniform1f(loc.uAlpha, alpha);
+		const light = lightInputs(this.corner, w, h, mx, my, radius);
+		gl.uniform1f(loc.uK, light.k);
+		gl.uniform2f(loc.uLightOut, light.out[0], light.out[1]);
+		gl.uniform2f(loc.uLightIn, light.inward[0], light.inward[1]);
 		// Only draw the four non-overlapping edge strips (plus the corner curves).
 		gl.enable(gl.SCISSOR_TEST);
 		const band = BEVEL_PX + 2 + 0.3 * radius;
@@ -213,6 +203,50 @@ class GlassGl {
 		}
 		target.getContext('bitmaprenderer')?.transferFromImageBitmap(this.canvas.transferToImageBitmap());
 	}
+}
+
+// Width of the zone around the edge where the light blends between outside and inside.
+const BLEND_PX = 48;
+// Near the edge the mouse sits in the bevel's plane, so light from it would graze the edge
+// and leave a tiny spot: there it comes from a point pushed this far off the edge. Inward
+// it's capped at a quarter of the card's short side, or it would light a spot on the
+// opposite edge.
+const SPREAD_PX = 90;
+
+const smoothstep = (e0: number, e1: number, x: number) => {
+	const t = Math.min(Math.max((x - e0) / (e1 - e0), 0), 1);
+	return t * t * (3 - 2 * t);
+};
+
+// Signed distance from (x, y), relative to the card's center, to a contour of half-size
+// (bx, by) with corners of radius r and superellipse exponent n; negative inside. Same as
+// the shader's.
+function contourDistance(n: number, bx: number, by: number, r: number, x: number, y: number): number {
+	const qx = Math.abs(x) - bx + r;
+	const qy = Math.abs(y) - by + r;
+	if (qx > 0 && qy > 0) return (n === 2 ? Math.hypot(qx, qy) : (qx ** n + qy ** n) ** (1 / n)) - r;
+	return Math.max(qx, qy) - r;
+}
+
+// Per-card lighting inputs that depend only on the mouse, computed once per draw instead of
+// per pixel in the shader.
+function lightInputs(n: number, w: number, h: number, mx: number, my: number, radius: number) {
+	const [bx, by] = [w / 2, h / 2];
+	const r = Math.min(radius, bx, by);
+	const [x, y] = [mx - bx, my - by];
+	const d = (px: number, py: number) => contourDistance(n, bx, by, r, px, py);
+	const dm = d(x, y);
+	const gx = d(x + 1, y) - d(x - 1, y);
+	const gy = d(x, y + 1) - d(x, y - 1);
+	const len = Math.max(Math.hypot(gx, gy), 1e-6);
+	const near = 1 - smoothstep(0, BLEND_PX, Math.abs(dm));
+	const pushOut = SPREAD_PX * near;
+	const pushIn = Math.min(SPREAD_PX, 0.25 * Math.min(w, h)) * near;
+	return {
+		k: smoothstep(-BLEND_PX, BLEND_PX, dm),
+		out: [mx + (gx / len) * pushOut, my + (gy / len) * pushOut],
+		inward: [mx - (gx / len) * pushIn, my - (gy / len) * pushIn],
+	};
 }
 
 function radiusPx(el: Element): number {
