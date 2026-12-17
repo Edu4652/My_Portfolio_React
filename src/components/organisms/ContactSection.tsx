@@ -50,11 +50,14 @@ interface SocialLinkProps {
 }
 
 const SocialLink = memo<SocialLinkProps>(({ href, icon, label }) => (
+	// 13/12 grows the 48 px box by exactly 2 px per side (icon 24 → 26 px); 1.1 grew 2.4 px,
+	// which rounds unevenly. will-change keeps it on its own layer, so the icon isn't
+	// re-rasterized (bolder, shifted) when the hover starts.
 	<a
 		href={href}
 		target="_blank"
 		rel="noopener noreferrer"
-		className="w-12 h-12 bg-black/30 rounded-lg flex items-center justify-center hover:bg-black/40 transition-all border border-white/10 hover:scale-110 hover:-translate-y-[5px] active:scale-95"
+		className="w-12 h-12 bg-black/30 rounded-lg flex items-center justify-center hover:bg-black/40 transition-all border border-white/10 hover:scale-[calc(13/12)] hover:-translate-y-[5px] active:scale-95 will-change-transform"
 		aria-label={label}
 	>
 		<Icon name={icon} size={24} />
